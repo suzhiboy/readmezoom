@@ -57,6 +57,6 @@ export function ExamplesDialog({ lang, onChoose, dialog }: {
         <input ref={linkInput} value={shareUrl(shared.id)} readOnly onFocus={() => linkInput.current?.select()} />
       </label>}
     </div>
-    {repository && <a className="showcase-link" href={`${repository}/issues/new?template=showcase.yml`}>{words.submitShowcase}<ArrowUpRight size={14} /></a>}
+    {repository && <a className="dialog-link" href={`${repository}/issues/new?template=showcase.yml`}>{words.submitShowcase}<ArrowUpRight size={14} /></a>}
   </dialog>
 }

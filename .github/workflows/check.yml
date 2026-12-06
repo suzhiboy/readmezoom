@@ -20,6 +20,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          VITE_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
         env:

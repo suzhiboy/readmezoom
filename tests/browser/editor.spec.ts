@@ -321,6 +321,34 @@ test('download a playable MP4 on browsers with H.264 encoding, or explain unavai
   expect(playback.moved).toBeGreaterThan(1000)
 })
 
+test('offer first-use feedback after an export finishes or fails', async ({ page }) => {
+  await openEditor(page)
+  const repo = page.getByRole('link', { name: 'GitHub', exact: true })
+  test.skip(await repo.count() === 0, 'Requires the repository URL in the production build')
+  const feedbackUrl = new URL('issues/new?template=first-use.yml', `${await repo.getAttribute('href')}/`).href
+  const openExport = () => page.getByRole('button', { name: 'Export', exact: true }).click()
+  await openExport()
+  const dialog = page.getByRole('dialog', { name: 'Export your demo' })
+  const feedback = dialog.getByRole('link', { name: 'Share export feedback' })
+  await expect(feedback).toHaveCount(0)
+  await download(page, 'Download')
+  await expect(feedback).toBeVisible({ timeout: 3000 })
+  await expect(feedback).toHaveAttribute('href', feedbackUrl)
+  await expect(feedback).toHaveAttribute('target', '_blank')
+  await dialog.getByRole('button', { name: 'Copy Markdown' }).click()
+  await expect(feedback).toBeVisible()
+
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.evaluate(() => {
+    URL.createObjectURL = () => { throw new Error('Browser could not prepare download') }
+  })
+  await openExport()
+  await expect(feedback).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Download', exact: true }).click()
+  await expect(dialog.getByRole('status')).toContainText('Export failed')
+  await expect(feedback).toHaveAttribute('href', feedbackUrl)
+})
+
 test('paste a screenshot, reject malformed input, and operate with a keyboard on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 })
   await openEditor(page)

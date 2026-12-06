@@ -31,7 +31,7 @@ Show HN asks that people post work they personally contributed to and can discus
 
 ## First-use check
 
-Ask a developer who has never tried ReadmeZoom to start with a PNG or JPEG ready to paste. Give them the editor link and ask them to make a tour with three focal points, then download it and copy the Markdown. Time from opening the editor through download. Note the first place they hesitated and whether their README shows the exported animation. The feedback form is available even when they cannot finish. [First-use feedback](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml) · [Public showcase form](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml)
+Ask a developer who has never tried ReadmeZoom to start with a PNG or JPEG ready to paste. Give them the editor link and ask them to make a tour with three focal points, then download it and copy the Markdown. Time from opening the editor through download. Note the first place they hesitated and whether their README shows the exported animation. The export dialog links to the first-use form after a download or an export error. The direct link is useful if they get stuck before reaching Export. [First-use feedback](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml) · [Public showcase form](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml)
 
 ## What to record
 

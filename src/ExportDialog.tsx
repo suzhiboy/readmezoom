@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Clipboard, Download, FileImage, Film, Image, Video, X } from 'lucide-react'
+import { ArrowUpRight, Clipboard, Download, FileImage, Film, Image, Video, X } from 'lucide-react'
 import { exportFilename, exportImage, toMarkdown } from './export.ts'
 import type { Format } from './export.ts'
 import { downloadFile } from './input.ts'
@@ -12,6 +12,7 @@ export type Copy = typeof messages.en
 const formatIcons = { svg: Film, gif: FileImage, mp4: Video, png: Image }
 const siteUrl = import.meta.env.VITE_PUBLIC_EDITOR_URL ||
   (location.hostname.endsWith('.github.io') ? new URL('./', location.href).href : undefined)
+const repository = import.meta.env.VITE_REPOSITORY_URL
 
 export function ExportDialog({ shots, theme, words, onClose }: {
   shots: Shot<Screenshot>[]; theme: Theme; words: Copy; onClose: () => void
@@ -27,6 +28,7 @@ export function ExportDialog({ shots, theme, words, onClose }: {
   const [staticFallback, setStaticFallback] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
   const [status, setStatus] = useState('')
+  const [hasExportResult, setHasExportResult] = useState(false)
   const [mp4Unavailable, setMp4Unavailable] = useState(() => typeof VideoEncoder === 'undefined')
   const file = exportFilename(name, format)
   const staticFile = exportFilename(name, 'png')
@@ -62,7 +64,10 @@ export function ExportDialog({ shots, theme, words, onClose }: {
       }
     } finally {
       job.current = null
-      if (dialog.current?.open) setProgress(null)
+      if (dialog.current?.open) {
+        setProgress(null)
+        if (!controller.signal.aborted) setHasExportResult(true)
+      }
     }
   }
 
@@ -114,5 +119,9 @@ export function ExportDialog({ shots, theme, words, onClose }: {
       <button className="button primary" disabled={progress !== null || (format === 'mp4' && mp4Unavailable)}
         onClick={() => download()}><Download size={16} />{words.download}</button>
     </div>
+    {repository && hasExportResult && progress === null &&
+      <a className="dialog-link" href={`${repository.replace(/\/+$/, '')}/issues/new?template=first-use.yml`} target="_blank" rel="noopener">
+        {words.exportFeedback}<ArrowUpRight size={14} />
+      </a>}
   </dialog>
 }
