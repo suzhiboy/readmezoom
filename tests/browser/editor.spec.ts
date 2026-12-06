@@ -85,6 +85,34 @@ test('shared links open in the requested language and load translated example ca
   await expect(page.locator('.point-list .point').first()).toContainText('Run the check')
 })
 
+test('save and reopen a single screenshot with its caption and theme', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 820 })
+  await openEditor(page)
+  const name = 'my-screenshot.png'
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]:not([multiple])').setInputFiles({
+    name, mimeType: 'image/png', buffer: await readFile('docs/assets/readme-demo.png'),
+  })
+  await expect(page.getByTitle(name)).toBeVisible()
+  await page.locator('.source-frame').click({ position: { x: 100, y: 75 } })
+  await page.getByLabel('Caption', { exact: true }).fill('My saved focus')
+  await page.getByRole('button', { name: 'Dark', exact: true }).click()
+  const save = page.getByRole('button', { name: 'Save tour with images', exact: true })
+  await expect(save).toBeEnabled({ timeout: 3000 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  const saved = await download(page, 'Save tour with images')
+  expect(saved.name).toBe('readmezoom-tour.json')
+
+  await page.reload()
+  await expect(page.getByTitle('almanac-example.png')).toBeVisible()
+  await page.locator('input[accept=".json,application/json"]').setInputFiles({
+    name: saved.name, mimeType: 'application/json', buffer: saved.bytes,
+  })
+  await expect(page.getByTitle(name)).toBeVisible()
+  await expect(page.locator('.scene-thumb')).toHaveCount(1)
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue('My saved focus')
+  await expect(page.getByRole('button', { name: 'Dark', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('save and reopen a mixed-aspect tour, then preview and export both screenshots', async ({ page }) => {
   test.setTimeout(60_000)
   await openEditor(page)

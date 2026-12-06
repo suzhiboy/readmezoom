@@ -34,7 +34,7 @@ Enable the PNG fallback with SVG or GIF if you want a static image for readers w
 
 On ten public website screenshots, the default SVG export was 68% smaller than GIF at the median. [See the measurements and format settings](docs/benchmark.md).
 
-Save project settings to reuse the selected screenshot's focus points and the tour style. When you load saved settings, **Keep focus points** turns on so you can open the matching screenshot afterward. For multiple screenshots, **Save tour with images** downloads a JSON file containing the screenshots and their focus points. Only share this file if you intend to share every image it contains.
+Use **Save tour with images** to download an editable JSON file with every screenshot, its focus points, and the tour style. Open it with the folder button to pick up where you left off. Only share this file if you intend to share every image it contains. Use **Save project settings** to reuse the selected screenshot's focus points and tour style on another image.
 
 ## Run locally
 

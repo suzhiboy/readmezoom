@@ -444,7 +444,7 @@ export function App() {
           <label className="checkbox"><input type="checkbox" checked={keep} onChange={event => setKeep(event.target.checked)} />{words.keep}</label>
           <button className="icon-btn" aria-label={words.load} title={words.load} onClick={() => projectInput.current?.click()}><FolderOpen size={17} /></button>
           <button className="icon-btn" disabled={multiPreview} aria-label={words.save} title={words.save} onClick={saveProject}><Save size={16} /></button>
-          {shots.length > 1 && <button className="button" onClick={saveTour}><Save size={16} />{words.saveTour}</button>}
+          {source && <button className="button" disabled={loading} onClick={saveTour}><Save size={16} />{words.saveTour}</button>}
         </div>
       </footer>
     </main>
