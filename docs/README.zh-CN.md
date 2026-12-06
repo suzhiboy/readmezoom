@@ -1,0 +1,35 @@
+# ReadmeZoom
+
+让 GitHub README 里的截图动起来。粘贴一张截图，点出要展示的区域，就能导出一段运镜导览。
+
+[打开编辑器](https://suzhiboy.github.io/readmezoom/) · [English](../README.md) · [GIF 示例](assets/readme-demo.gif)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme-demo.png">
+  <img src="./assets/readme-demo.svg" alt="Almanac 示例界面导览，依次展示项目概览、项目卡片和侧栏。">
+</picture>
+
+打开编辑器即可更换截图或试改示例。图片处理在浏览器本地完成，无需账号或上传，导出文件也没有强制水印。
+
+## 使用方法
+
+1. 粘贴或拖入 PNG、JPEG、WebP 截图，也可点击「更换图片」。
+2. 点击需要聚焦的位置，在侧栏调整说明、缩放倍数和停留时间。按「播放」查看运镜。
+3. 下载文件，把文件放在 README 旁边，再粘贴导出窗口提供的 Markdown。文件放在其他目录时，记得修改引用路径。
+
+SVG 适合嵌入 README。需要更广泛的兼容性可选 GIF。PNG 是静态全景。导出动画时，可以勾选减少动态效果选项，再下载动画与 PNG 两个文件，复制会自动选择静态图片的 HTML 代码。
+
+项目设置文件只保存焦点和样式。更换布局相似的截图时，可勾选「保留焦点」。
+
+## 本地开发
+
+需要 Node.js 22.16 或更高版本。
+
+```sh
+npm ci
+npm run dev
+```
+
+欢迎在 [案例收集](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml) 分享你制作的公开 README 导览。
+
+[MIT 许可证](../LICENSE)

@@ -1,0 +1,22 @@
+name: Share a README tour
+description: Show how you're using ReadmeZoom in a public repository.
+title: "Showcase: "
+body:
+  - type: input
+    id: readme
+    attributes:
+      label: Public README link
+      description: Link to the section with your animation.
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What did you make?
+      description: Tell us what you highlighted and anything that would make your next tour easier.
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Optional permission
+      options:
+        - label: The ReadmeZoom maintainers may link to this README and show its tour in a public showcase.

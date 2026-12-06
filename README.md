@@ -1,0 +1,41 @@
+# ReadmeZoom
+
+Turn one screenshot into an animated tour for your GitHub README. Paste an image, mark the areas you want to show, and export a demo.
+
+[Open the editor](https://suzhiboy.github.io/readmezoom/) · [简体中文](docs/README.zh-CN.md) · [GIF example](docs/assets/readme-demo.gif)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme-demo.png">
+  <img src="./docs/assets/readme-demo.svg" alt="A tour of the Almanac example interface, highlighting the project overview, project cards, and sidebar.">
+</picture>
+
+The editor opens with this example ready to edit. It runs in your browser without an account, uploads, tracking, or a mandatory watermark.
+
+## Make your own
+
+1. Paste, drop, or choose a PNG, JPEG, or WebP screenshot.
+2. Click the parts you want to show. Set the caption, zoom, and hold time for each focus point. Press Play to check the result.
+3. Export a file to the same folder as your README, or edit the generated Markdown to match your asset path. Paste the snippet into your README.
+
+Use SVG for a self-contained animation, GIF to share where SVG is unsupported, or PNG for a static overview. Enable the PNG fallback in the export dialog to get a snippet that selects a static image for readers who prefer reduced motion. Download both files when using this option.
+
+Save project settings to reuse focus points and style. Keep the source image separately. Turn on **Keep focus points** before opening a replacement screenshot with a similar layout.
+
+## Run locally
+
+Requires Node.js 22.16 or newer.
+
+```sh
+npm ci
+npm run dev
+```
+
+Run `npm test` for the camera, timeline, settings, and SVG checks. Run `npm run build`, `npx playwright install chromium`, and `npm run test:e2e` to verify the production editor. Set `READMEZOOM_BROWSERS=chromium,firefox,webkit` and install those engines for wider coverage.
+
+The static build is in `dist/`. The included GitHub Actions workflow deploys it after the repository's Pages source is set to **GitHub Actions**. Set `VITE_REPOSITORY_URL` and `VITE_PUBLIC_EDITOR_URL` when building for your own domain to enable the repository link and optional credit.
+
+## Share a tour or report an issue
+
+Share a public README using ReadmeZoom in a [showcase issue](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml). For a bug, tell us your browser and what you tried. Use an example or a screenshot you are comfortable sharing.
+
+[MIT license](LICENSE)
