@@ -19,6 +19,8 @@ The editor opens with this example ready to edit. It runs in your browser withou
 
 Use SVG for a self-contained animation, GIF to share where SVG is unsupported, or PNG for a static overview. Enable the PNG fallback in the export dialog to get a snippet that selects a static image for readers who prefer reduced motion. Download both files when using this option.
 
+On ten public website screenshots, the default SVG export was 68% smaller than GIF at the median. [See the measurements and format settings](docs/benchmark.md).
+
 Save project settings to reuse focus points and style. Keep the source image separately. Turn on **Keep focus points** before opening a replacement screenshot with a similar layout.
 
 ## Run locally
