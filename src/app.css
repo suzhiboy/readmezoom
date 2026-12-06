@@ -193,7 +193,7 @@ input:not([type]), textarea {
 .dialog-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
 .dialog h2 { margin: 0; font-size: 23px; letter-spacing: -.032em; }
 .dialog p { margin: 5px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.export-formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.export-formats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .format { display: grid; justify-items: start; align-content: start; gap: 5px; text-align: left; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
 .format.active { background: var(--blue-light); color: var(--blue-deep); border-color: #a4b7ff; }
 .format small { color: var(--muted); font-size: 11px; }
@@ -255,6 +255,7 @@ input:not([type]), textarea {
   .pin { width: 22px; font-size: 11px; }
   .source-frame { --pin-inset: 12px; }
   .dialog { padding: 14px; }
+  .export-formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .example-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .example-open { grid-template-columns: 86px minmax(0, 1fr); align-items: start; gap: 4px 8px; }
   .example-thumb { grid-row: span 2; }

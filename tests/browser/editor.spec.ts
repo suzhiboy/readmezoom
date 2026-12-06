@@ -126,6 +126,66 @@ test('SVG animates as a document image, reduced motion is static, PNG and GIF de
   }
 })
 
+test('download a playable MP4 on browsers with H.264 encoding, or explain unavailability', async ({ page }) => {
+  test.setTimeout(60_000)
+  await openEditor(page)
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  const mp4 = page.getByRole('button', { name: /^MP4 / })
+  if (await mp4.isDisabled()) {
+    await expect(mp4).toContainText('H.264 encoding unavailable')
+    await expect(page.getByRole('button', { name: /^GIF Animation/ })).toBeEnabled()
+    return
+  }
+
+  await mp4.click()
+  await page.getByLabel('Filename', { exact: true }).fill('my tour.gif')
+  await page.getByLabel('Link text', { exact: true }).fill('Tour [video]')
+  await expect(page.getByLabel('Markdown for your README')).toHaveValue('[Tour \\[video\\]](./my-tour.mp4)')
+  await expect(page.getByRole('checkbox', { name: /prefer reduced motion/ })).toHaveCount(0)
+  const result = new AbortController()
+  const outcome = Promise.race([
+    page.waitForEvent('download', { timeout: 45_000, signal: result.signal }),
+    mp4.locator('small').filter({ hasText: 'H.264 encoding unavailable' })
+      .waitFor({ timeout: 45_000 }).then(() => null),
+  ])
+  await page.getByRole('button', { name: 'Download', exact: true }).click()
+  const video = await outcome
+  result.abort()
+  if (!video) {
+    await expect(page.getByRole('button', { name: /^GIF Animation/ })).toBeEnabled()
+    return
+  }
+
+  expect(video.suggestedFilename()).toBe('my-tour.mp4')
+  const bytes = await readFile((await video.path())!)
+  expect(bytes.toString('ascii', 4, 8)).toBe('ftyp')
+  await page.setContent(`<video muted preload="auto" src="data:video/mp4;base64,${bytes.toString('base64')}"></video>`)
+  await page.waitForFunction(() => document.querySelector('video')!.readyState >= 2)
+  const playback = await page.locator('video').evaluate(async video => {
+    const source = video as HTMLVideoElement
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 40
+    const context = canvas.getContext('2d')!
+    const pixels = () => {
+      context.drawImage(source, 0, 0, 64, 40)
+      return context.getImageData(0, 0, 64, 40).data
+    }
+    const initial = pixels()
+    await new Promise<void>((resolve, reject) => {
+      source.addEventListener('seeked', () => resolve(), { once: true })
+      source.addEventListener('error', reject, { once: true })
+      source.currentTime = 2
+    })
+    const moved = pixels().filter((value, index) => Math.abs(value - initial[index]) > 12).length
+    return { width: source.videoWidth, height: source.videoHeight, duration: source.duration, moved }
+  })
+  expect(playback.width).toBe(1136)
+  expect(playback.height).toBe(738)
+  expect(playback.duration).toBeCloseTo(8.05, 1)
+  expect(playback.moved).toBeGreaterThan(1000)
+})
+
 test('paste a screenshot, reject malformed input, and operate with a keyboard on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 })
   await openEditor(page)

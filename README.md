@@ -25,7 +25,9 @@ Each opens in the editor with three editable focus points. Use **Explore example
 2. Click the parts you want to show. Set the caption, zoom, and hold time for each focus point. Press Play to check the result.
 3. Export a file to the same folder as your README, or edit the generated Markdown to match your asset path. Paste the snippet into your README.
 
-Use SVG for a self-contained animation, GIF to share where SVG is unsupported, or PNG for a static overview. Enable the PNG fallback in the export dialog to get a snippet that selects a static image for readers who prefer reduced motion. Download both files when using this option.
+Use SVG for a self-contained animation, GIF to share where SVG is unsupported, or PNG for a static overview. For a video attachment, choose MP4. It makes a silent 24 fps clip on devices where the browser can encode H.264. The MP4 Markdown snippet links to the file. For an inline README animation, use SVG or GIF.
+
+Enable the PNG fallback with SVG or GIF if you want a static image for readers who prefer reduced motion. Download both files when using this option. You can also [try an example exported as MP4](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4).
 
 On ten public website screenshots, the default SVG export was 68% smaller than GIF at the median. [See the measurements and format settings](docs/benchmark.md).
 
@@ -48,4 +50,4 @@ The static build is in `dist/`. The included GitHub Actions workflow deploys it 
 
 Share a public README using ReadmeZoom in a [showcase issue](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml). If you got stuck or timed your first tour, send [first-use feedback](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml). Only attach screenshots you are comfortable sharing.
 
-[MIT license](LICENSE)
+[MIT license](LICENSE) · [Bundled dependency notices](public/third-party-notices.txt)

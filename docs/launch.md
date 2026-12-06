@@ -6,6 +6,7 @@
 - 中文[编辑器](https://suzhiboy.github.io/readmezoom/?lang=zh)和[实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4)
 - [Share image](https://suzhiboy.github.io/readmezoom/share-card.png), [repository](https://github.com/suzhiboy/readmezoom), and [export measurements](benchmark.md)
 - [Terminal example](https://suzhiboy.github.io/readmezoom/?example=terminal&lang=en) and [竖屏示例](https://suzhiboy.github.io/readmezoom/?example=mobile&lang=zh)
+- [MP4 tour exported by the editor](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4)
 
 Both videos show the actual editor from screenshot paste through download and Markdown copy. The videos include short on-screen directions and have no audio. To regenerate them, start a production preview on port 4174, then run `node scripts/record-launch-media.mjs` with Chromium installed for Playwright and FFmpeg and FFprobe on PATH.
 
@@ -20,7 +21,7 @@ Show HN asks that people post work they personally contributed to and can discus
 ## Verified facts
 
 - The editor accepts PNG, JPEG, and WebP. Users can open it without an account, and screenshot processing stays on their device.
-- Users can export SVG, GIF, or PNG, copy README markup, and optionally select a static PNG fallback for reduced motion.
+- Users can export SVG, GIF, or PNG, copy README markup, and optionally select a static PNG fallback for reduced motion. Browsers with H.264 encoding can also export a silent MP4 for sharing.
 - The default SVG was 68.1% smaller than the app's default GIF at the median across ten screenshots. The two formats use different resolutions and encoding. [Benchmark method and measurements](benchmark.md)
 - The recorded workflow is a scripted product demonstration. A first-time user's completion time still needs to be measured.
 

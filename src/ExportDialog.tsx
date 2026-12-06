@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Clipboard, Download, FileImage, Film, Image, X } from 'lucide-react'
+import { Clipboard, Download, FileImage, Film, Image, Video, X } from 'lucide-react'
 import { exportFilename, exportImage, toMarkdown } from './export.ts'
 import type { Format } from './export.ts'
 import { downloadFile } from './input.ts'
@@ -8,7 +8,7 @@ import type { messages } from './i18n.ts'
 import type { Project } from './scene.ts'
 
 export type Copy = typeof messages.en
-const formatIcons = { svg: Film, gif: FileImage, png: Image }
+const formatIcons = { svg: Film, gif: FileImage, mp4: Video, png: Image }
 const siteUrl = import.meta.env.VITE_PUBLIC_EDITOR_URL ||
   (location.hostname.endsWith('.github.io') ? new URL('./', location.href).href : undefined)
 
@@ -25,10 +25,13 @@ export function ExportDialog({ source, project, words, onClose }: {
   const [staticFallback, setStaticFallback] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
   const [status, setStatus] = useState('')
+  const [mp4Unavailable, setMp4Unavailable] = useState(() => typeof VideoEncoder === 'undefined')
   const file = exportFilename(name, format)
   const staticFile = exportFilename(name, 'png')
-  const useFallback = staticFallback && format !== 'png'
-  const markdown = toMarkdown(file, alt, credit ? siteUrl : undefined, useFallback ? staticFile : undefined)
+  const canUseFallback = format === 'svg' || format === 'gif'
+  const useFallback = staticFallback && canUseFallback
+  const markdown = toMarkdown(file, alt.trim() || (format === 'mp4' ? words.videoLinkDefault : words.imageAltDefault),
+    credit ? siteUrl : undefined, useFallback ? staticFile : undefined)
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -47,8 +50,13 @@ export function ExportDialog({ source, project, words, onClose }: {
         downloadFile(blob, exportFilename(name, target))
         setStatus(words.ready)
       }
-    } catch {
-      if (!controller.signal.aborted) setStatus(words.failed)
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        if (target === 'mp4' && error instanceof DOMException && error.name === 'NotSupportedError') {
+          setMp4Unavailable(true)
+          setStatus(words.mp4Unavailable)
+        } else setStatus(words.failed)
+      }
     } finally {
       job.current = null
       if (dialog.current?.open) setProgress(null)
@@ -67,24 +75,26 @@ export function ExportDialog({ source, project, words, onClose }: {
 
   return <dialog className="dialog" ref={dialog} onClose={onClose} aria-labelledby="export-title">
     <div className="dialog-heading">
-      <div><h2 id="export-title">{words.exportTitle}</h2><p>{words.exportHelp}</p></div>
+      <div><h2 id="export-title">{words.exportTitle}</h2><p>{format === 'mp4' ? words.exportVideoHelp : words.exportHelp}</p></div>
       <button type="button" className="icon-btn" title={words.close} aria-label={words.close} onClick={() => dialog.current?.close()}><X size={19} /></button>
     </div>
     <div className="export-formats" role="group" aria-label={words.export}>
       {(Object.keys(formatIcons) as Format[]).map(item => {
         const Icon = formatIcons[item]
+        const unavailable = item === 'mp4' && mp4Unavailable
         return <button key={item} className={format === item ? 'format active' : 'format'}
-          disabled={progress !== null} aria-pressed={format === item} onClick={() => setFormat(item)}>
-          <Icon size={17} /><strong>{item.toUpperCase()}</strong><small>{words[item]}</small>
+          disabled={progress !== null || unavailable} aria-pressed={format === item}
+          onClick={() => { setFormat(item); setStatus('') }}>
+          <Icon size={17} /><strong>{item.toUpperCase()}</strong><small>{unavailable ? words.mp4Unavailable : words[item]}</small>
         </button>
       })}
     </div>
     <div className="export-fields">
       <label>{words.fileName}<input value={name} maxLength={80} onChange={event => setName(event.target.value)} disabled={progress !== null} /></label>
-      <label>{words.alt}<input value={alt} maxLength={160} onChange={event => setAlt(event.target.value)} /></label>
+      <label>{format === 'mp4' ? words.videoLinkLabel : words.alt}<input value={alt} maxLength={160} onChange={event => setAlt(event.target.value)} /></label>
     </div>
     {siteUrl && <label className="checkbox"><input type="checkbox" checked={credit} onChange={event => setCredit(event.target.checked)} />{words.credit}</label>}
-    {format !== 'png' && <div className="fallback-option">
+    {canUseFallback && <div className="fallback-option">
       <label className="checkbox"><input type="checkbox" checked={staticFallback}
         onChange={event => setStaticFallback(event.target.checked)} />{words.staticFallback}</label>
       {useFallback && <button className="button" disabled={progress !== null} onClick={() => download('png')}>{words.downloadStatic}</button>}
@@ -95,7 +105,8 @@ export function ExportDialog({ source, project, words, onClose }: {
       <div role="status">{progress === null ? status : `${words.preparing} ${Math.round(progress * 100)}%`}</div>
       {progress !== null && <button className="button" onClick={() => job.current?.abort()}>{words.cancel}</button>}
       <button className="button" onClick={copy}><Clipboard size={16} />{words.copy}</button>
-      <button className="button primary" disabled={progress !== null} onClick={() => download()}><Download size={16} />{words.download}</button>
+      <button className="button primary" disabled={progress !== null || (format === 'mp4' && mp4Unavailable)}
+        onClick={() => download()}><Download size={16} />{words.download}</button>
     </div>
   </dialog>
 }

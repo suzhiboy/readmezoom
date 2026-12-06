@@ -25,7 +25,9 @@
 2. 点击需要聚焦的位置，在侧栏调整说明、缩放倍数和停留时间。按「播放」查看运镜。
 3. 下载文件，把文件放在 README 旁边，再粘贴导出窗口提供的 Markdown。文件放在其他目录时，记得修改引用路径。
 
-SVG 适合嵌入 README。需要更广泛的兼容性可选 GIF。PNG 是静态全景。导出动画时，可以勾选减少动态效果选项，再下载动画与 PNG 两个文件，复制会自动选择静态图片的 HTML 代码。
+SVG 适合嵌入 README。需要更广泛的兼容性可选 GIF。PNG 是静态全景。浏览器支持 H.264 编码时，还可以导出静音的 24 帧每秒 MP4，用于社交平台或视频附件。[查看 MP4 导出示例](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4)
+
+选择 SVG 或 GIF 时，可以勾选减少动态效果选项，再下载动画与 PNG 两个文件，复制会自动选择静态图片的 HTML 代码。MP4 生成的是视频链接。
 
 项目设置文件只保存焦点和样式。加载设置时会自动勾选「保留焦点」，之后打开对应截图即可继续编辑。
 
@@ -42,4 +44,4 @@ npm run dev
 
 欢迎在[案例收集](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml)分享你制作的公开 README 导览。也可以提交[首次试用反馈](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml)，告诉我们导出用了多久，或卡在了哪一步。
 
-[MIT 许可证](../LICENSE)
+[MIT 许可证](../LICENSE) · [依赖许可证](../public/third-party-notices.txt)

@@ -3,20 +3,22 @@ import { drawFrame, escapeXml, makeSvg } from './render.ts'
 import { buildTimeline, fitFrame } from './scene.ts'
 import type { Project } from './scene.ts'
 
-export type Format = 'svg' | 'gif' | 'png'
+export type Format = 'svg' | 'gif' | 'mp4' | 'png'
 
 export function exportFilename(value: string, format: Format) {
-  const name = value.trim().replace(/\.(svg|gif|png)$/i, '')
+  const name = value.trim().replace(/\.(svg|gif|mp4|png)$/i, '')
     .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 75)
   return `${name || 'readme-demo'}.${format}`
 }
 
 export function toMarkdown(file: string, alt: string, creditUrl?: string, staticFile?: string) {
   const escaped = alt.trim().replace(/[\\\[\]`!*_~<>]/g, '\\$&').replace(/[\r\n]+/g, ' ')
-  const image = staticFile
+  const embed = file.endsWith('.mp4')
+    ? `[${escaped || 'Watch the demo video'}](./${file})`
+    : staticFile
     ? `<picture>\n  <source media="(prefers-reduced-motion: reduce)" srcset="./${staticFile}">\n  <img src="./${file}" alt="${escapeXml(alt.trim() || 'Product screenshot tour')}">\n</picture>`
     : `![${escaped || 'Product screenshot tour'}](./${file})`
-  return creditUrl ? `${image}\n\n[Made with ReadmeZoom](${creditUrl})` : image
+  return creditUrl ? `${embed}\n\n[Made with ReadmeZoom](${creditUrl})` : embed
 }
 
 function canvasFor(frame: ReturnType<typeof fitFrame>, readFrequently = false) {
@@ -55,6 +57,10 @@ async function gifInWorker(source: Screenshot, project: Project, onProgress: (n:
 export async function exportImage(source: Screenshot, project: Project, format: Format, onProgress: (n: number) => void, signal: AbortSignal) {
   signal.throwIfAborted()
   if (format === 'svg') return new Blob([makeSvg(source, project)], { type: 'image/svg+xml;charset=utf-8' })
+  if (format === 'mp4') {
+    const { exportMp4 } = await import('./mp4.ts')
+    return exportMp4(source, project, onProgress, signal)
+  }
   if (format === 'png') {
     const frame = fitFrame(source)
     const { canvas, context } = canvasFor(frame)
