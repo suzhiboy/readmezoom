@@ -1,6 +1,6 @@
 # ReadmeZoom
 
-让 GitHub README 里的截图动起来。粘贴一张截图，点出要展示的区域，就能导出一段运镜导览。
+把最多四张截图做成 GitHub README 里的动画导览。标出想展示的细节，导出动画，再复制 Markdown。
 
 [打开中文编辑器](https://suzhiboy.github.io/readmezoom/?lang=zh) · [观看实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4) · [English](../README.md)
 

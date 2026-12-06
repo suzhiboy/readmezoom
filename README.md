@@ -1,6 +1,6 @@
 # ReadmeZoom
 
-Turn one screenshot into an animated tour for your GitHub README. Paste an image, mark the areas you want to show, and export a demo.
+Turn up to four screenshots into an animated tour for your GitHub README. Mark the details you want to show, then export the tour and copy the Markdown.
 
 [Open the editor](https://suzhiboy.github.io/readmezoom/?lang=en) · [Watch the walkthrough](https://suzhiboy.github.io/readmezoom/launch/walkthrough-en.mp4) · [简体中文](docs/README.zh-CN.md)
 

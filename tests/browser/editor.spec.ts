@@ -160,14 +160,25 @@ test('save and reopen a mixed-aspect tour, then preview and export both screensh
   await page.getByRole('button', { name: /^GIF Animation/ }).click()
   const gif = await download(page, 'Download')
   expect(gif.bytes.toString('ascii', 0, 6)).toBe('GIF89a')
-  await page.goto('/?example=walkthrough')
+})
+
+test('the walkthrough actions fit a 320px viewport', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 820 })
-  const addButton = page.getByRole('button', { name: 'Add screenshots' })
-  await expect(addButton).toBeVisible()
-  const card = (await page.locator('.studio').boundingBox())!
-  const button = (await addButton.boundingBox())!
-  expect(button.x + button.width).toBeLessThan(card.x + card.width)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  for (const locale of [
+    { lang: 'en', replace: 'Replace image', add: 'Add screenshots' },
+    { lang: 'zh', replace: '更换图片', add: '添加截图' },
+  ]) {
+    await page.goto(`/?example=walkthrough&lang=${locale.lang}`)
+    const replace = page.getByRole('button', { name: locale.replace, exact: true })
+    const add = page.getByRole('button', { name: locale.add, exact: true })
+    await expect(page.locator('.scene-thumb')).toHaveCount(2)
+    await expect(replace).toBeVisible()
+    await expect(add).toBeVisible()
+    const right = async (element: typeof add) => element.evaluate(node => node.getBoundingClientRect().right)
+    expect(await right(replace), locale.lang).toBeLessThanOrEqual(await right(page.locator('.intro')))
+    expect(await right(add), locale.lang).toBeLessThanOrEqual(await right(page.locator('.studio')))
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), locale.lang).toBe(320)
+  }
 })
 
 test('SVG animates as a document image, reduced motion is static, PNG and GIF decode', async ({ page }, testInfo) => {

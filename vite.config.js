@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   homepage.pathname = homepage.pathname.replace(/\/*$/, '/')
   const shareCard = new URL('share-card.png', homepage).href
   const title = 'ReadmeZoom — Animated tours for your GitHub README'
-  const description = 'Paste a screenshot, pick the details, and export an animated demo. Free, open source, and local to your browser.'
+  const description = 'Turn up to four screenshots into an animated tour for your GitHub README. Free, open source, and entirely in your browser.'
   return {
     base: './',
     plugins: [{

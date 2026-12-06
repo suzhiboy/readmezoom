@@ -263,6 +263,7 @@ input:not([type]), textarea {
   .top-bar { height: 58px; padding-inline: 12px; }
   .workspace { padding: 22px 12px 12px; }
   .intro { align-items: start; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+  .intro-actions { flex-wrap: wrap; max-width: 100%; }
   .intro p { font-size: 14px; }
   .workbench { grid-template-columns: minmax(0, 1fr); }
   .studio-toolbar, .stage-footer, .timeline { padding-inline: 10px; }
