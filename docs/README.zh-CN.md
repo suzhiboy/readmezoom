@@ -2,14 +2,14 @@
 
 把最多四张截图做成 GitHub README 里的动画导览。标出想展示的细节，导出动画，再复制 Markdown。
 
-[打开中文编辑器](https://suzhiboy.github.io/readmezoom/?lang=zh) · [观看实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4) · [English](../README.md)
+[在中文编辑器里试用此示例](https://suzhiboy.github.io/readmezoom/?example=almanac&lang=zh) · [观看实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4) · [English](../README.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme-demo.png">
   <img src="./assets/readme-demo.svg" alt="Almanac 示例界面导览，依次展示项目概览、项目卡片和侧栏。">
 </picture>
 
-打开编辑器即可更换截图或试改示例。图片处理在浏览器本地完成，无需账号或上传，导出文件也没有强制水印。
+打开编辑器后，可以直接点「播放」预览，也可以点「更换图片」开始编辑自己的截图。图片处理在浏览器本地完成，无需账号或上传，导出文件也没有强制水印。
 
 ## 试用示例
 
@@ -24,7 +24,7 @@
 
 1. 粘贴或拖入 PNG、JPEG、WebP 截图，也可点击「更换图片」。
 2. 点击需要聚焦的位置，在侧栏调整说明、缩放倍数和停留时间。按「播放」查看运镜。
-3. 下载文件，把文件放在 README 旁边，再粘贴导出窗口提供的 Markdown。文件放在其他目录时，记得修改引用路径。
+3. 下载导出文件，把生成的 Markdown 粘贴到 README 中。如果动画放在与 `README.md` 同级的 `assets` 文件夹里，引用写法为 `![项目导览](./assets/readme-demo.svg)`。把 README 和导出文件一起提交。
 
 需要演示多个界面时，点「添加截图」，一段导览最多四张。可按缩略图切换编辑，再用箭头调整顺序。导出画幅以第一张图和主题边框为准，其他图片等比放入，播放时在截图间淡入淡出。SVG、GIF 和 MP4 导出整段导览，PNG 则以第一张图作为封面。
 

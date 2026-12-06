@@ -2,14 +2,14 @@
 
 Turn up to four screenshots into an animated tour for your GitHub README. Mark the details you want to show, then export the tour and copy the Markdown.
 
-[Open the editor](https://suzhiboy.github.io/readmezoom/?lang=en) · [Watch the walkthrough](https://suzhiboy.github.io/readmezoom/launch/walkthrough-en.mp4) · [简体中文](docs/README.zh-CN.md)
+[Try this demo in the editor](https://suzhiboy.github.io/readmezoom/?example=almanac&lang=en) · [Watch the walkthrough](https://suzhiboy.github.io/readmezoom/launch/walkthrough-en.mp4) · [简体中文](docs/README.zh-CN.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme-demo.png">
   <img src="./docs/assets/readme-demo.svg" alt="A tour of the Almanac example interface, highlighting the project overview, project cards, and sidebar.">
 </picture>
 
-The editor opens with this example ready to edit. It runs in your browser without an account, uploads, tracking, or a mandatory watermark.
+The editor opens with this example ready to edit. Press **Play** to preview it, or click **Replace image** to start with your screenshot. It runs in your browser without an account, uploads, tracking, or a mandatory watermark.
 
 ## Try an example
 
@@ -24,7 +24,7 @@ Each opens in the editor with editable focus points. Use **Explore examples** to
 
 1. Paste, drop, or choose a PNG, JPEG, or WebP screenshot.
 2. Click the parts you want to show. Set the caption, zoom, and hold time for each focus point. Press Play to check the result.
-3. Export a file to the same folder as your README, or edit the generated Markdown to match your asset path. Paste the snippet into your README.
+3. Download the export and paste the generated Markdown into your README. If the file is in an `assets` folder beside `README.md`, use `![Project walkthrough](./assets/readme-demo.svg)`. Commit the README and exported file together.
 
 To show several screens in the same tour, choose **Add screenshots** and add up to four screenshots in total. Select a thumbnail to edit its focus points. Use the arrows to set the order. The first screenshot sets the shape of the export frame, including the themed border. The other screenshots fit within that frame, and the tour fades between them. SVG, GIF, and MP4 contain the full tour. PNG shows the first screenshot as a static cover.
 
