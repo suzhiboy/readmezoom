@@ -301,6 +301,7 @@ input:not([type]), textarea {
 }
 
 @media (max-width: 360px) {
+  .top-bar { height: auto; min-height: 58px; padding-block: 6px; gap: 4px; flex-wrap: wrap; }
   .brand { font-size: 15px; gap: 5px; }
   .brand img { width: 26px; height: 26px; }
   .header-actions .icon-btn { width: 28px; height: 32px; min-height: 32px; }
