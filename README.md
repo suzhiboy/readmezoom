@@ -24,7 +24,7 @@ Each opens in the editor with editable focus points. Use **Explore examples** to
 
 1. Paste, drop, or choose a PNG, JPEG, or WebP screenshot.
 2. Click the parts you want to show. Set the caption, zoom, and hold time for each focus point. Press Play to check the result.
-3. Download the export and paste the generated Markdown into your README. If the file is in an `assets` folder beside `README.md`, use `![Project walkthrough](./assets/readme-demo.svg)`. Commit the README and exported file together.
+3. Download the export and paste the generated Markdown into your README. If the export goes in an `assets` folder beside `README.md`, enter `assets` in **Asset folder** to generate a link such as `![Project walkthrough](./assets/readme-demo.svg)`. Commit the README and exported file together.
 
 To show several screens in the same tour, choose **Add screenshots** and add up to four screenshots in total. Select a thumbnail to edit its focus points. Use the arrows to set the order. The first screenshot sets the shape of the export frame, including the themed border. The other screenshots fit within that frame, and the tour fades between them. SVG, GIF, and MP4 contain the full tour. PNG shows the first screenshot as a static cover.
 

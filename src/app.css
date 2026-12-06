@@ -219,6 +219,7 @@ input:not([type]), textarea {
 .format.active { background: var(--blue-light); color: var(--blue-deep); border-color: #a4b7ff; }
 .format small { color: var(--muted); font-size: 11px; }
 .export-fields { display: grid; gap: 8px; grid-template-columns: 1fr 1.3fr; margin-block: 13px; }
+.asset-folder { grid-column: 1 / -1; }
 .snippet { margin-top: 9px; }
 .fallback-option { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 .fallback-option .button { min-height: 30px; }

@@ -13,13 +13,21 @@ export function exportFilename(value: string, format: Format) {
   return `${name || 'readme-demo'}.${format}`
 }
 
-export function toMarkdown(file: string, alt: string, creditUrl?: string, staticFile?: string) {
+export function toMarkdown(file: string, alt: string, { assetFolder = '', creditUrl, staticFile }: {
+  assetFolder?: string
+  creditUrl?: string
+  staticFile?: string
+} = {}) {
+  const folders = assetFolder.trim().split(/[\\/]+/).filter(part => part && part !== '.')
+  const encodedFolders = folders.map(part => encodeURIComponent(part).replaceAll('(', '%28').replaceAll(')', '%29'))
+  const base = folders[0] === '..' ? '' : './'
+  const path = (name: string) => base + [...encodedFolders, name].join('/')
   const escaped = alt.trim().replace(/[\\\[\]`!*_~<>]/g, '\\$&').replace(/[\r\n]+/g, ' ')
   const embed = file.endsWith('.mp4')
-    ? `[${escaped || 'Watch the demo video'}](./${file})`
+    ? `[${escaped || 'Watch the demo video'}](${path(file)})`
     : staticFile
-    ? `<picture>\n  <source media="(prefers-reduced-motion: reduce)" srcset="./${staticFile}">\n  <img src="./${file}" alt="${escapeXml(alt.trim() || 'Product screenshot tour')}">\n</picture>`
-    : `![${escaped || 'Product screenshot tour'}](./${file})`
+    ? `<picture>\n  <source media="(prefers-reduced-motion: reduce)" srcset="${path(staticFile)}">\n  <img src="${path(file)}" alt="${escapeXml(alt.trim() || 'Product screenshot tour')}">\n</picture>`
+    : `![${escaped || 'Product screenshot tour'}](${path(file)})`
   return creditUrl ? `${embed}\n\n[Made with ReadmeZoom](${creditUrl})` : embed
 }
 

@@ -22,6 +22,7 @@ export function ExportDialog({ shots, theme, words, onClose }: {
   const [format, setFormat] = useState<Format>(shots.length > 1 || shots[0].points.length ? 'svg' : 'png')
   const [name, setName] = useState('readme-demo')
   const [alt, setAlt] = useState('')
+  const [assetFolder, setAssetFolder] = useState('')
   const [credit, setCredit] = useState(false)
   const [staticFallback, setStaticFallback] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
@@ -31,8 +32,9 @@ export function ExportDialog({ shots, theme, words, onClose }: {
   const staticFile = exportFilename(name, 'png')
   const canUseFallback = format === 'svg' || format === 'gif'
   const useFallback = staticFallback && canUseFallback
-  const markdown = toMarkdown(file, alt.trim() || (format === 'mp4' ? words.videoLinkDefault : words.imageAltDefault),
-    credit ? siteUrl : undefined, useFallback ? staticFile : undefined)
+  const markdown = toMarkdown(file, alt.trim() || (format === 'mp4' ? words.videoLinkDefault : words.imageAltDefault), {
+    assetFolder, creditUrl: credit ? siteUrl : undefined, staticFile: useFallback ? staticFile : undefined,
+  })
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -93,6 +95,9 @@ export function ExportDialog({ shots, theme, words, onClose }: {
     <div className="export-fields">
       <label>{words.fileName}<input value={name} maxLength={80} onChange={event => setName(event.target.value)} disabled={progress !== null} /></label>
       <label>{format === 'mp4' ? words.videoLinkLabel : words.alt}<input value={alt} maxLength={160} onChange={event => setAlt(event.target.value)} /></label>
+      <label className="asset-folder">{words.assetFolder}
+        <input value={assetFolder} placeholder="assets" spellCheck={false} onChange={event => setAssetFolder(event.target.value)} />
+      </label>
     </div>
     {siteUrl && <label className="checkbox"><input type="checkbox" checked={credit} onChange={event => setCredit(event.target.checked)} />{words.credit}</label>}
     {canUseFallback && <div className="fallback-option">
