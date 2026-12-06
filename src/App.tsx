@@ -6,11 +6,14 @@ import {
   Save, Sparkles, Trash2, X,
 } from 'lucide-react'
 import { ExportDialog } from './ExportDialog.tsx'
+import { ExamplesDialog } from './ExamplesDialog.tsx'
+import { defaultExample, exampleFromUrl, exampleLink, exampleProject, examples } from './examples.ts'
+import type { ExampleId } from './examples.ts'
 import { messages } from './i18n.ts'
 import type { Language } from './i18n.ts'
 import { downloadFile, screenshotFrom } from './input.ts'
 import type { Screenshot } from './input.ts'
-import { buildTimeline, maxPoints, parseProject, sample, themes } from './scene.ts'
+import { buildTimeline, maxPoints, parseProject, themes } from './scene.ts'
 import type { Focus, Project, Theme } from './scene.ts'
 import { Stage } from './Stage.tsx'
 
@@ -26,7 +29,7 @@ export function App() {
   const [lang, setLanguage] = useState<Language>(getLanguage)
   const words = messages[lang]
   const [source, setSource] = useState<Screenshot | null>(null)
-  const [project, setProject] = useState<Project>(sample)
+  const [project, setProject] = useState<Project>(() => exampleProject(defaultExample, lang))
   const [selected, setSelected] = useState(0)
   const [keep, setKeep] = useState(false)
   const [preview, setPreview] = useState(false)
@@ -40,6 +43,7 @@ export function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const projectInput = useRef<HTMLInputElement>(null)
   const guide = useRef<HTMLDialogElement>(null)
+  const gallery = useRef<HTMLDialogElement>(null)
   const loadSequence = useRef(0)
   const dragDepth = useRef(0)
   const timeRef = useRef(0)
@@ -57,35 +61,38 @@ export function App() {
     seek(0)
   }, [seek])
 
-  const loadScreenshot = useCallback(async (file?: File) => {
+  const loadScreenshot = useCallback(async (input: File | ExampleId) => {
     const id = ++loadSequence.current
+    const example = typeof input === 'string' ? examples[input] : null
     setLoading(true)
     setStatus('')
     try {
-      const next = file
-        ? await screenshotFrom(file, file.name || 'screenshot.png')
-        : await screenshotFrom(`${assetBase}example.svg`, words.imageName)
+      const next = typeof input === 'string'
+        ? await screenshotFrom(`${assetBase}${examples[input].asset}`, examples[input].name)
+        : await screenshotFrom(input, input.name || 'screenshot.png')
       if (id !== loadSequence.current) return
       setSource(next)
-      if (!file) {
-        setProject({ ...sample, points: sample.points.map((focus, index) => ({ ...focus, label: words.sampleCaptions[index] })) })
+      if (typeof input === 'string') {
+        setProject(exampleProject(input, lang))
+        setKeep(false)
         setSelected(0)
       } else if (!keep) {
         setProject(current => ({ ...current, points: [] }))
         setSelected(-1)
       }
+      history.replaceState(null, '', exampleLink(new URL(location.href), typeof input === 'string' ? input : null))
       editMode()
     } catch {
-      if (id === loadSequence.current) setStatus(words.invalidImage)
+      if (id === loadSequence.current) setStatus(example ? words.exampleUnavailable : words.invalidImage)
     } finally {
       if (id === loadSequence.current) setLoading(false)
     }
-  }, [keep, editMode, words])
+  }, [keep, editMode, lang, words])
 
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true
-      void loadScreenshot()
+      void loadScreenshot(exampleFromUrl(new URL(location.href)))
     }
   }, [loadScreenshot])
 
@@ -94,9 +101,11 @@ export function App() {
     try { localStorage.setItem('readmezoom-language', lang) } catch { /* private browsing */ }
   }, [lang])
 
+  const modalOpen = () => exportOpen || guide.current?.open || gallery.current?.open
+
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
-      if (exportOpen || guide.current?.open) return
+      if (exportOpen || guide.current?.open || gallery.current?.open) return
       const file = Array.from(event.clipboardData?.files ?? [])[0]
       if (!file) return
       event.preventDefault()
@@ -174,6 +183,7 @@ export function App() {
       if (file.size > 32_000) throw new Error('Project is too large')
       const next = parseProject(JSON.parse(await file.text()))
       setProject(next)
+      setKeep(true)
       setSelected(next.points.length ? 0 : -1)
       editMode()
       setStatus(words.loaded)
@@ -183,7 +193,7 @@ export function App() {
   const openImage = () => fileInput.current?.click()
   const ready = !!source && !loading
   return <div className="app" onDragEnter={event => {
-    if (fileDrag(event) && !exportOpen && !guide.current?.open) {
+    if (fileDrag(event) && !modalOpen()) {
       event.preventDefault()
       dragDepth.current++
       setDragging(true)
@@ -191,7 +201,7 @@ export function App() {
   }} onDragOver={event => {
     if (fileDrag(event)) {
       event.preventDefault()
-      event.dataTransfer.dropEffect = exportOpen || guide.current?.open ? 'none' : 'copy'
+      event.dataTransfer.dropEffect = modalOpen() ? 'none' : 'copy'
     }
   }} onDragLeave={event => {
     if (!fileDrag(event)) return
@@ -203,7 +213,7 @@ export function App() {
     dragDepth.current = 0
     setDragging(false)
     const file = event.dataTransfer.files[0]
-    if (file && !exportOpen && !guide.current?.open) void loadScreenshot(file)
+    if (file && !modalOpen()) void loadScreenshot(file)
   }}>
     <header className="top-bar">
       <a href="./" className="brand"><img src={`${assetBase}mark.svg`} alt="" width="34" height="34" />ReadmeZoom</a>
@@ -218,7 +228,7 @@ export function App() {
       <div className="intro">
         <div><h1>{words.intro}</h1><p>{words.subtitle}</p></div>
         <div className="intro-actions">
-          <button className="button subtle" onClick={() => void loadScreenshot()}><Sparkles size={16} />{words.sample}</button>
+          <button className="button subtle" onClick={() => { setPlaying(false); gallery.current?.showModal() }}><Sparkles size={16} />{words.examples}</button>
           <button className="button" onClick={openImage}><ImagePlus size={16} />{source ? words.replace : words.importImage}</button>
         </div>
       </div>
@@ -336,6 +346,7 @@ export function App() {
     </>}</div>
     {dragging && <div className="drag-overlay"><ImagePlus size={34} /><strong>{words.drop}</strong></div>}
     {exportOpen && source && <ExportDialog source={source} project={project} words={words} onClose={() => setExportOpen(false)} />}
+    <ExamplesDialog lang={lang} dialog={gallery} onChoose={id => void loadScreenshot(id)} />
     <dialog ref={guide} className="dialog guide" aria-labelledby="guide-title">
       <div className="dialog-heading"><h2 id="guide-title">{words.guide}</h2>
         <button className="icon-btn" aria-label={words.close} onClick={() => guide.current?.close()}><X size={19} /></button>

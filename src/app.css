@@ -206,6 +206,29 @@ input:not([type]), textarea {
 .dialog-actions div { margin-right: auto; color: var(--muted); font-size: 12px; }
 .guide li { color: var(--ink); margin-top: 8px; font-size: 15px; }
 
+.examples-dialog { width: min(780px, calc(100vw - 24px)); }
+.example-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.example-card {
+  display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
+  border: 1px solid var(--line); border-radius: 10px; background: #fafbfe;
+}
+.example-open { display: grid; gap: 6px; width: 100%; padding: 8px; border-radius: 9px; text-align: left; }
+.example-open:hover { background: var(--blue-light); }
+.example-thumb {
+  display: grid; place-items: center; aspect-ratio: 8 / 5; overflow: hidden;
+  border-radius: 6px; background: #e7ebf3; padding: 8px;
+}
+.example-thumb.terminal { background: #28314b; }
+.example-thumb.mobile { background: #e4ddf5; }
+.example-thumb img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.example-name { display: flex; align-items: center; gap: 3px; justify-content: space-between; font-size: 15px; font-weight: 740; }
+.example-name svg { flex: none; color: var(--blue-deep); }
+.example-hint { color: var(--muted); font-size: 12px; }
+.example-share { align-self: start; margin: 0 6px 6px; min-height: 32px; padding-inline: 6px; }
+.examples-status { color: var(--muted); font-size: 12px; }
+.examples-status:not(:empty) { margin-top: 10px; }
+.showcase-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; color: var(--blue-deep); font-size: 13px; }
+
 @media (max-width: 1000px) {
   .workbench { grid-template-columns: minmax(0, 1fr) 268px; gap: 12px; }
   .stage-wrap { min-height: 275px; padding: 12px; }
@@ -232,6 +255,11 @@ input:not([type]), textarea {
   .pin { width: 22px; font-size: 11px; }
   .source-frame { --pin-inset: 12px; }
   .dialog { padding: 14px; }
+  .example-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .example-open { grid-template-columns: 86px minmax(0, 1fr); align-items: start; gap: 4px 8px; }
+  .example-thumb { grid-row: span 2; }
+  .example-name { font-size: 14px; }
+  .example-share { margin-left: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }

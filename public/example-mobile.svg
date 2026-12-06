@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960" viewBox="0 0 540 960">
+  <defs><clipPath id="map"><rect x="36" y="216" width="468" height="249" rx="17"/></clipPath></defs>
+  <rect width="540" height="960" fill="#f7f7ee"/>
+  <g font-family="Arial, sans-serif" fill="#1f3a37">
+    <text x="38" y="46" font-size="23" font-weight="700">9:41</text>
+    <path d="M430 42h7m7 0h7m7 0h7m10-8h23v15h-23z" fill="none" stroke="#1f3a37" stroke-width="3" stroke-linecap="round"/>
+    <rect x="479" y="38" width="15" height="7" rx="2" fill="#1f3a37"/>
+    <text x="35" y="122" font-size="49" font-weight="700" letter-spacing="-2">Fieldnotes</text>
+    <text x="37" y="160" font-size="25" fill="#506b60">Saturday’s walks and observations</text>
+    <text x="36" y="201" font-size="21" font-weight="700">Today’s walk</text>
+    <g clip-path="url(#map)">
+      <path d="M36 216h468v249H36z" fill="#dfe8ce"/>
+      <path d="M36 216h186l-40 54-10 44-64 42-72-12zM360 216h144v249H299l77-69 37-64-15-54z" fill="#c1d6b7"/>
+      <path d="M36 425c74-53 135-32 207-70s133-65 261-54v164H36z" fill="#b9dcd4"/>
+      <g stroke="#f7f7ee" stroke-width="5" fill="none">
+        <path d="M67 228c67 20 114 42 155 93s67 48 126 21 83-41 160-24"/>
+        <path d="M149 209c-22 67 45 99 121 104s110-33 225-48"/>
+        <path d="M49 292c94-18 103-2 161 30s126 0 159-68 27-38 37-51"/>
+      </g>
+      <path d="M118 328c46 11 55 3 86-21s62-12 82-44c21-26 38-26 57-29" fill="none" stroke="#376d53" stroke-width="8" stroke-linecap="round" stroke-dasharray="3 15"/>
+      <circle cx="118" cy="328" r="12" fill="#376d53" stroke="#fff" stroke-width="5"/>
+      <circle cx="344" cy="234" r="12" fill="#376d53" stroke="#fff" stroke-width="5"/>
+      <rect x="56" y="395" width="270" height="51" rx="10" fill="#fafbf5"/>
+      <text x="73" y="427" font-size="22" font-weight="700">Harbor loop · 4.2 km</text>
+    </g>
+    <text x="36" y="528" font-size="32" font-weight="700" letter-spacing="-.8">Recent notes</text>
+    <rect x="36" y="551" width="468" height="105" rx="15" fill="#fff" stroke="#dce5d9"/>
+    <rect x="52" y="572" width="64" height="62" rx="13" fill="#e0eedc"/>
+    <path d="M68 616c26 0 36-14 31-30-16 2-26 10-25 25m-4 7 19-20" stroke="#547f62" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <text x="134" y="594" font-size="23" font-weight="700">Ferns by the footbridge</text>
+    <text x="134" y="626" font-size="20" fill="#547065">Harbor loop</text>
+    <rect x="36" y="667" width="468" height="105" rx="15" fill="#fff" stroke="#dce5d9"/>
+    <rect x="52" y="688" width="64" height="62" rx="13" fill="#e4ebfc"/>
+    <path d="M66 733c7-8 16-9 23-3s12 4 16-1m-36-9c7-8 16-9 23-3s8 4 11 2" stroke="#5b76a9" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <text x="134" y="710" font-size="23" font-weight="700">The tide is coming in</text>
+    <text x="134" y="742" font-size="20" fill="#547065">East beach</text>
+    <path d="M0 814h540v146H0z" fill="#edf1e5"/>
+    <rect x="36" y="837" width="468" height="65" rx="16" fill="#285744"/>
+    <text x="269" y="878" font-size="25" text-anchor="middle" fill="#fff" font-weight="700">+ Add a note</text>
+    <rect x="201" y="935" width="138" height="6" rx="3" fill="#547065"/>
+  </g>
+</svg>

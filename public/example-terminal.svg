@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="680" viewBox="0 0 1160 680">
+  <rect width="1160" height="680" fill="#111625"/>
+  <path d="M0 0h1160v63H0z" fill="#1d253b"/>
+  <path d="M0 63h1160" stroke="#343e57"/>
+  <circle cx="29" cy="31" r="6" fill="#f78283"/><circle cx="50" cy="31" r="6" fill="#f6c575"/><circle cx="71" cy="31" r="6" fill="#83d5a8"/>
+  <g font-family="Consolas, Menlo, monospace">
+    <text x="580" y="38" text-anchor="middle" fill="#d4def4" font-size="18">trail · project workspace</text>
+    <text x="51" y="113" font-size="19" fill="#90a1c3">~/projects/mountain-guide</text>
+    <text x="51" y="168" font-size="25" fill="#8de1be" font-weight="700">❯</text>
+    <text x="85" y="168" font-size="25" fill="#f4f7ff" font-weight="700">trail check ./docs</text>
+    <text x="51" y="226" font-size="21" fill="#a9baff">Trail 0.4</text>
+    <text x="238" y="226" font-size="21" fill="#a2acc3">Scanning Markdown links in ./docs</text>
+    <rect x="50" y="269" width="1060" height="219" rx="11" fill="#171e31" stroke="#35415e"/>
+    <path d="M51 325h1058m-1058 53h1058m-1058 53h1058" stroke="#2a3652"/>
+    <g font-size="17" fill="#9aabcf" font-weight="700">
+      <text x="77" y="304">File</text><text x="582" y="304">Links</text><text x="777" y="304">Result</text>
+    </g>
+    <g font-size="19" fill="#e1e9fa">
+      <text x="77" y="357">docs/getting-started.md</text><text x="594" y="357">12</text>
+      <text x="77" y="410">docs/gear-list.md</text><text x="604" y="410">8</text>
+      <text x="77" y="463">docs/route-notes.md</text><text x="594" y="463">14</text>
+    </g>
+    <g font-size="19" fill="#8de1be">
+      <text x="777" y="357">✓ All reachable</text><text x="777" y="410">✓ All reachable</text><text x="777" y="463">✓ All reachable</text>
+      <text x="51" y="536" font-weight="700">34 links checked in 1.2s</text>
+    </g>
+    <text x="51" y="570" font-size="19" fill="#9faecb">Report saved to</text>
+    <text x="247" y="570" font-size="19" fill="#cbd5ff">.trail/report.json</text>
+    <text x="51" y="626" font-size="25" fill="#8de1be">❯</text>
+    <rect x="85" y="605" width="14" height="24" rx="2" fill="#99abda"/>
+  </g>
+</svg>

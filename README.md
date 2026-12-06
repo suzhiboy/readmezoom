@@ -11,6 +11,14 @@ Turn one screenshot into an animated tour for your GitHub README. Paste an image
 
 The editor opens with this example ready to edit. It runs in your browser without an account, uploads, tracking, or a mandatory watermark.
 
+## Try an example
+
+- [Project dashboard](https://suzhiboy.github.io/readmezoom/) shows a tour of a wide web app.
+- [Terminal command](https://suzhiboy.github.io/readmezoom/?example=terminal) takes readers through a command, its results, and the saved report.
+- [Mobile app](https://suzhiboy.github.io/readmezoom/?example=mobile) shows how to highlight details in a portrait screenshot.
+
+Each opens in the editor with three editable focus points. Use **Explore examples** to open or share any of them.
+
 ## Make your own
 
 1. Paste, drop, or choose a PNG, JPEG, or WebP screenshot.
@@ -21,7 +29,7 @@ Use SVG for a self-contained animation, GIF to share where SVG is unsupported, o
 
 On ten public website screenshots, the default SVG export was 68% smaller than GIF at the median. [See the measurements and format settings](docs/benchmark.md).
 
-Save project settings to reuse focus points and style. Keep the source image separately. Turn on **Keep focus points** before opening a replacement screenshot with a similar layout.
+Save project settings to reuse focus points and style. Keep the source image separately. When you load saved settings, **Keep focus points** turns on so you can open the matching screenshot afterward. You can also turn it on before replacing a screenshot with a similar layout.
 
 ## Run locally
 

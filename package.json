@@ -1,6 +1,6 @@
 {
   "name": "readmezoom",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,9 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "playwright test"
   },
-  "engines": { "node": ">=22.16" },
+  "engines": {
+    "node": ">=22.16"
+  },
   "dependencies": {
     "gifenc": "^1.0.3",
     "lucide-react": "^0.468.0",

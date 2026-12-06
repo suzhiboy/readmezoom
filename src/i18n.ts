@@ -1,7 +1,11 @@
 const en = {
   editor: 'Editor', preview: 'Preview', guide: 'How to use', export: 'Export',
   intro: 'Make your screenshot move.', subtitle: 'Pick the details you want people to see.',
-  sample: 'Try the example', replace: 'Replace image', importImage: 'Open image',
+  examples: 'Explore examples', replace: 'Replace image', importImage: 'Open image',
+  examplesHelp: 'Open an example to replace the current image and focus points.',
+  copyExampleLink: 'Copy example link', exampleLinkCopied: 'Example link copied',
+  submitShowcase: 'Share your README in the showcase',
+  exampleUnavailable: 'The example could not load. Try again or open your own screenshot.',
   stage: 'Canvas', focus: 'Focus points', addHint: 'Click the screenshot to add a focus point.',
   keyboardHint: 'Use the arrow keys to position a focus point and Enter to add it.',
   drop: 'Drop an image here', paste: 'Paste or drop a screenshot', formats: 'PNG, JPEG or WebP',
@@ -19,7 +23,7 @@ const en = {
   preparing: 'Preparing', ready: 'Download ready', noImage: 'Add a screenshot first.',
   invalidImage: 'Choose a valid PNG, JPEG or WebP image under 20 MB.',
   tooMany: 'You can add up to 8 focus points.', invalidProject: 'Choose a valid ReadmeZoom project file.',
-  saved: 'Project settings downloaded', loaded: 'Project settings loaded',
+  saved: 'Project settings downloaded', loaded: 'Settings loaded. Your focus points will carry over when you replace the image.',
   failed: 'Export failed. Try SVG or PNG, or try a smaller image.',
   clipboardFailed: 'Clipboard unavailable. Select and copy the Markdown below.',
   how1: 'Paste or drop a screenshot into the editor. Use the example to try it first.',
@@ -28,15 +32,18 @@ const en = {
   settingsHelp: 'Project settings store your focus points and style. Keep the screenshot separately.',
   zoomKeyboard: 'Add focus point on image', close: 'Close', exportMarkdown: 'Markdown for your README',
   cancel: 'Cancel export', noPoints: 'Add a focus point to preview the camera movement.',
-  fallback: 'If SVG playback is unavailable, export a GIF or PNG.', imageName: 'almanac-example.png',
+  fallback: 'If SVG playback is unavailable, export a GIF or PNG.',
   staticFallback: 'Use PNG for readers who prefer reduced motion', downloadStatic: 'Download PNG',
-  sampleCaptions: ['Track your work', 'Plan what’s next', 'Jump to a project'],
 }
 type Messages = typeof en
 const zh: Messages = {
   editor: '编辑', preview: '预览', guide: '使用指南', export: '导出',
   intro: '让截图动起来', subtitle: '选出你想带读者看的细节。',
-  sample: '试用示例', replace: '更换图片', importImage: '打开图片',
+  examples: '查看示例', replace: '更换图片', importImage: '打开图片',
+  examplesHelp: '打开示例会替换当前图片和焦点。',
+  copyExampleLink: '复制示例链接', exampleLinkCopied: '示例链接已复制',
+  submitShowcase: '提交你的 README 案例',
+  exampleUnavailable: '示例加载失败。请重试，或打开自己的截图。',
   stage: '画布', focus: '焦点', addHint: '点击截图添加焦点。',
   keyboardHint: '用方向键移动准星，按 Enter 添加焦点。',
   drop: '将图片拖到这里', paste: '粘贴或拖入一张截图', formats: 'PNG、JPEG 或 WebP',
@@ -54,7 +61,7 @@ const zh: Messages = {
   preparing: '正在生成', ready: '下载已开始', noImage: '请先添加截图。',
   invalidImage: '请选择 20 MB 以内的有效 PNG、JPEG 或 WebP 图片。',
   tooMany: '最多可以添加 8 个焦点。', invalidProject: '请选择有效的 ReadmeZoom 项目文件。',
-  saved: '项目设置已下载', loaded: '项目设置已加载',
+  saved: '项目设置已下载', loaded: '设置已加载。更换图片时会保留焦点。',
   failed: '导出失败。请试试 SVG、PNG 或更小的图片。',
   clipboardFailed: '剪贴板不可用，请手动选择并复制下方的 Markdown。',
   how1: '将截图粘贴或拖入编辑器，也可以先用示例试一试。',
@@ -63,9 +70,8 @@ const zh: Messages = {
   settingsHelp: '项目设置包含焦点和样式。截图需要单独保存。',
   zoomKeyboard: '在图片上添加焦点', close: '关闭', exportMarkdown: '用于 README 的 Markdown',
   cancel: '取消导出', noPoints: '添加一个焦点后即可预览运镜。',
-  fallback: '如果 SVG 无法播放，可以导出 GIF 或 PNG。', imageName: 'almanac-example.png',
+  fallback: '如果 SVG 无法播放，可以导出 GIF 或 PNG。',
   staticFallback: '为偏好减少动态效果的读者提供 PNG', downloadStatic: '下载 PNG',
-  sampleCaptions: ['跟踪工作进度', '规划下一步', '跳转到项目'],
 }
 export const messages = { en, zh }
 export type Language = keyof typeof messages

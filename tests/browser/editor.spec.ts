@@ -29,13 +29,49 @@ test('edit, reorder, preview, and round-trip project settings', async ({ page })
   const result = await download(page, 'Save project settings')
   expect(result.name).toBe('readmezoom-project.json')
   expect(JSON.parse(result.bytes.toString()).theme).toBe('spotlight')
-  await page.getByRole('button', { name: 'Try the example' }).click()
+  await page.getByRole('button', { name: 'Explore examples' }).click()
+  await page.getByRole('button', { name: /^Project dashboard Show/ }).click()
   await expect(page.locator('.point-list .point')).toHaveCount(3)
   await page.locator('input[accept=".json,application/json"]').setInputFiles({
     name: result.name, mimeType: 'application/json', buffer: result.bytes,
   })
   await expect(page.locator('.point-list .point')).toHaveCount(4)
   await expect(page.getByRole('button', { name: 'Spotlight', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('checkbox', { name: 'Keep focus points' })).toBeChecked()
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]').setInputFiles({
+    name: 'replacement.png', mimeType: 'image/png', buffer: await readFile('docs/assets/readme-demo.png'),
+  })
+  await expect(page.getByTitle('replacement.png')).toBeVisible()
+  await expect(page.locator('.point-list .point')).toHaveCount(4)
+  await expect(page.locator('.point-list .point').nth(2)).toContainText('A custom focal point')
+})
+
+test('open and share editable examples without adding a user image to the link', async ({ page }) => {
+  await page.goto('/?example=terminal')
+  await expect(page.getByTitle('trail-terminal.png')).toBeVisible()
+  await expect(page.locator('.point-list .point')).toHaveCount(3)
+  await expect(page.getByRole('button', { name: 'Dark', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.setViewportSize({ width: 390, height: 820 })
+  await page.getByRole('button', { name: 'Explore examples' }).click()
+  const gallery = page.getByRole('dialog', { name: 'Explore examples' })
+  await expect(gallery).toBeVisible()
+  await page.evaluate(() => {
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      value: () => Promise.reject(new Error('Clipboard denied')),
+    })
+  })
+  await gallery.getByRole('button', { name: 'Copy example link · Mobile app' }).click()
+  await expect(gallery.getByRole('textbox')).toHaveValue(/\/\?example=mobile$/)
+  await gallery.getByRole('button', { name: /^Mobile app Highlight/ }).click()
+  await expect(page.getByTitle('fieldnotes-mobile.png')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Gradient', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/\?example=mobile$/)
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]').setInputFiles({
+    name: 'my-local-image.png', mimeType: 'image/png', buffer: await readFile('docs/assets/readme-demo.png'),
+  })
+  await expect(page.getByTitle('my-local-image.png')).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('.point-list .point')).toHaveCount(0)
 })
 
 test('SVG animates as a document image, reduced motion is static, PNG and GIF decode', async ({ page }, testInfo) => {
