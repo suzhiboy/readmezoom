@@ -16,8 +16,9 @@ The editor opens with this example ready to edit. It runs in your browser withou
 - [Project dashboard](https://suzhiboy.github.io/readmezoom/) shows a tour of a wide web app.
 - [Terminal command](https://suzhiboy.github.io/readmezoom/?example=terminal) takes readers through a command, its results, and the saved report.
 - [Mobile app](https://suzhiboy.github.io/readmezoom/?example=mobile) shows how to highlight details in a portrait screenshot.
+- [Two-screen walkthrough](https://suzhiboy.github.io/readmezoom/?example=walkthrough) starts on the dashboard and fades into a project. [View the exported SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg).
 
-Each opens in the editor with three editable focus points. Use **Explore examples** to open or share any of them.
+Each opens in the editor with editable focus points. Use **Explore examples** to open or share any of them.
 
 ## Make your own
 
@@ -25,13 +26,15 @@ Each opens in the editor with three editable focus points. Use **Explore example
 2. Click the parts you want to show. Set the caption, zoom, and hold time for each focus point. Press Play to check the result.
 3. Export a file to the same folder as your README, or edit the generated Markdown to match your asset path. Paste the snippet into your README.
 
+To show several screens in the same tour, choose **Add screenshots** and add up to four screenshots in total. Select a thumbnail to edit its focus points. Use the arrows to set the order. The first screenshot sets the shape of the export frame, including the themed border. The other screenshots fit within that frame, and the tour fades between them. SVG, GIF, and MP4 contain the full tour. PNG shows the first screenshot as a static cover.
+
 Use SVG for a self-contained animation, GIF to share where SVG is unsupported, or PNG for a static overview. For a video attachment, choose MP4. It makes a silent 24 fps clip on devices where the browser can encode H.264. The MP4 Markdown snippet links to the file. For an inline README animation, use SVG or GIF.
 
 Enable the PNG fallback with SVG or GIF if you want a static image for readers who prefer reduced motion. Download both files when using this option. You can also [try an example exported as MP4](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4).
 
 On ten public website screenshots, the default SVG export was 68% smaller than GIF at the median. [See the measurements and format settings](docs/benchmark.md).
 
-Save project settings to reuse focus points and style. Keep the source image separately. When you load saved settings, **Keep focus points** turns on so you can open the matching screenshot afterward. You can also turn it on before replacing a screenshot with a similar layout.
+Save project settings to reuse the selected screenshot's focus points and the tour style. When you load saved settings, **Keep focus points** turns on so you can open the matching screenshot afterward. For multiple screenshots, **Save tour with images** downloads a JSON file containing the screenshots and their focus points. Only share this file if you intend to share every image it contains.
 
 ## Run locally
 

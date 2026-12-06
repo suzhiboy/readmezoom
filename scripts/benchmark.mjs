@@ -29,7 +29,7 @@ try {
       if (!response?.ok()) throw new Error(`Screenshot page returned ${response?.status()}`)
       await page.locator('body').waitFor({ state: 'visible', timeout: 5000 })
       const input = await page.screenshot({ type: 'png', animations: 'disabled', timeout: 7000 })
-      await app.locator('input[accept="image/png,image/jpeg,image/webp"]').setInputFiles({
+      await app.locator('input[accept="image/png,image/jpeg,image/webp"]:not([multiple])').setInputFiles({
         name: 'benchmark.png', mimeType: 'image/png', buffer: input,
       })
       await app.getByTitle('benchmark.png').waitFor()

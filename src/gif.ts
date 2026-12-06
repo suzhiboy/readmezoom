@@ -1,20 +1,23 @@
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
-import { drawFrame, gifSamples } from './render.ts'
-import { buildTimeline, fitFrame } from './scene.ts'
-import type { Project, Size } from './scene.ts'
+import { drawTourFrame, tourGifSamples, tourOverlay } from './render.ts'
+import { fitFrame } from './scene.ts'
+import type { Size, Theme } from './scene.ts'
+import { buildTour } from './tour.ts'
+import type { Shot } from './tour.ts'
 
 export async function encodeGif(
-  image: CanvasImageSource, size: Size, project: Project,
+  shots: Shot<Size & { element: CanvasImageSource }>[], theme: Theme,
   context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   onProgress: (value: number) => void, signal?: AbortSignal,
 ) {
-  const frame = fitFrame(size, 540)
-  const timeline = buildTimeline(project.points)
-  const frames = gifSamples(timeline)
+  const frame = fitFrame(shots[0].source, 540)
+  const tour = buildTour(shots)
+  const frames = tourGifSamples(tour)
+  const overlay = tourOverlay(frame, shots.length)
   const gif = GIFEncoder()
   for (const [index, sample] of frames.entries()) {
     signal?.throwIfAborted()
-    drawFrame(context, image, frame, project, timeline, sample.time)
+    drawTourFrame(context, shots, frame, theme, tour, sample.time, overlay)
     const { data } = context.getImageData(0, 0, frame.totalWidth, frame.totalHeight)
     const palette = quantize(data, 128)
     gif.writeFrame(applyPalette(data, palette), frame.totalWidth, frame.totalHeight, {

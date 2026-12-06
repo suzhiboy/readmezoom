@@ -38,7 +38,7 @@ test('edit, reorder, preview, and round-trip project settings', async ({ page })
   await expect(page.locator('.point-list .point')).toHaveCount(4)
   await expect(page.getByRole('button', { name: 'Spotlight', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('checkbox', { name: 'Keep focus points' })).toBeChecked()
-  await page.locator('input[accept="image/png,image/jpeg,image/webp"]').setInputFiles({
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]:not([multiple])').setInputFiles({
     name: 'replacement.png', mimeType: 'image/png', buffer: await readFile('docs/assets/readme-demo.png'),
   })
   await expect(page.getByTitle('replacement.png')).toBeVisible()
@@ -66,7 +66,7 @@ test('open and share editable examples without adding a user image to the link',
   await expect(page.getByTitle('fieldnotes-mobile.png')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Gradient', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page).toHaveURL(/\?example=mobile$/)
-  await page.locator('input[accept="image/png,image/jpeg,image/webp"]').setInputFiles({
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]:not([multiple])').setInputFiles({
     name: 'my-local-image.png', mimeType: 'image/png', buffer: await readFile('docs/assets/readme-demo.png'),
   })
   await expect(page.getByTitle('my-local-image.png')).toBeVisible()
@@ -83,6 +83,91 @@ test('shared links open in the requested language and load translated example ca
   await expect(page).toHaveURL(/\?example=terminal&lang=en$/)
   await page.reload()
   await expect(page.locator('.point-list .point').first()).toContainText('Run the check')
+})
+
+test('save and reopen a mixed-aspect tour, then preview and export both screenshots', async ({ page }) => {
+  test.setTimeout(60_000)
+  await openEditor(page)
+  const replacement = 'input[accept="image/png,image/jpeg,image/webp"]:not([multiple])'
+  const add = 'input[accept="image/png,image/jpeg,image/webp"][multiple]'
+  async function image(name: string, width: number, height: number, color: string) {
+    const data = await page.evaluate(({ width, height, color }) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const context = canvas.getContext('2d')!
+      context.fillStyle = color
+      context.fillRect(0, 0, width, height)
+      return canvas.toDataURL().split(',')[1]
+    }, { width, height, color })
+    return { name, mimeType: 'image/png', buffer: Buffer.from(data, 'base64') }
+  }
+  const red = await image('landscape.png', 640, 360, '#ff0000')
+  const blue = await image('portrait.png', 300, 500, '#0000ff')
+  await page.locator(replacement).setInputFiles(red)
+  await expect(page.getByTitle(red.name)).toBeVisible()
+  await page.locator('.source-frame').click({ position: { x: 100, y: 90 } })
+  await page.getByLabel('Caption', { exact: true }).fill('Landscape first')
+  await page.locator(add).setInputFiles(blue)
+  await expect(page.getByTitle(blue.name)).toBeVisible()
+  await page.locator('.source-frame').click({ position: { x: 100, y: 90 } })
+  await page.getByLabel('Caption', { exact: true }).fill('Portrait second')
+  await page.getByRole('button', { name: 'Move screenshot earlier' }).click()
+  await expect(page.getByRole('button', { name: 'Screenshot 1 · portrait.png' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Move screenshot later' }).click()
+  const saved = await download(page, 'Save tour with images')
+  expect(saved.name).toBe('readmezoom-tour.json')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Screenshot 1 · almanac-example.png' })).toBeVisible()
+  await page.locator('input[accept=".json,application/json"]').setInputFiles({
+    name: saved.name, mimeType: 'application/json', buffer: saved.bytes,
+  })
+  await expect(page.getByTitle(red.name)).toBeVisible()
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue('Landscape first')
+  await page.getByRole('button', { name: 'Screenshot 2 · portrait.png' }).click()
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue('Portrait second')
+
+  const timeline = page.getByRole('slider', { name: 'Timeline', exact: true })
+  const center = () => page.locator('.tour-mat canvas').evaluate(canvas => {
+    const image = canvas as HTMLCanvasElement
+    return Array.from(image.getContext('2d')!.getImageData(image.width / 2, image.height / 2, 1, 1).data)
+  })
+  await timeline.fill('0.2')
+  await expect.poll(center).toEqual([255, 0, 0, 255])
+  await timeline.fill('4.15')
+  const blend = await center()
+  expect(blend[0]).toBeGreaterThan(110)
+  expect(blend[0]).toBeLessThan(145)
+  expect(blend[2]).toBeGreaterThan(110)
+  expect(blend[2]).toBeLessThan(145)
+  await timeline.fill('4.5')
+  await expect.poll(center).toEqual([0, 0, 255, 255])
+  await expect(page.getByRole('button', { name: 'Replace image' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Editor', exact: true }).click()
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue('Portrait second')
+  await expect(page.getByRole('button', { name: 'Replace image' })).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  const svg = await download(page, 'Download')
+  const xml = svg.bytes.toString()
+  expect(xml.match(/data:image\/png;base64,/g)).toHaveLength(2)
+  expect(xml).toContain('Portrait second')
+  expect(xml).toContain('tour-loop')
+  await page.getByRole('button', { name: /^PNG Static/ }).click()
+  const png = await download(page, 'Download')
+  expect(png.bytes.readUInt32BE(16)).toBe(1128)
+  expect(png.bytes.readUInt32BE(20)).toBe(673)
+  await page.getByRole('button', { name: /^GIF Animation/ }).click()
+  const gif = await download(page, 'Download')
+  expect(gif.bytes.toString('ascii', 0, 6)).toBe('GIF89a')
+  await page.goto('/?example=walkthrough')
+  await page.setViewportSize({ width: 320, height: 820 })
+  const addButton = page.getByRole('button', { name: 'Add screenshots' })
+  await expect(addButton).toBeVisible()
+  const card = (await page.locator('.studio').boundingBox())!
+  const button = (await addButton.boundingBox())!
+  expect(button.x + button.width).toBeLessThan(card.x + card.width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
 test('SVG animates as a document image, reduced motion is static, PNG and GIF decode', async ({ page }, testInfo) => {
@@ -205,7 +290,7 @@ test('paste a screenshot, reject malformed input, and operate with a keyboard on
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Enter')
   await expect(page.locator('.point-list .point')).toHaveCount(1)
-  await page.locator('input[accept="image/png,image/jpeg,image/webp"]').setInputFiles({
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]:not([multiple])').setInputFiles({
     name: 'incorrect.png', mimeType: 'image/png', buffer: Buffer.from('not an image'),
   })
   await expect(page.getByRole('status').filter({ hasText: 'Choose a valid PNG' })).toBeVisible()

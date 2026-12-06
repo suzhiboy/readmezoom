@@ -16,8 +16,9 @@
 - [项目看板](https://suzhiboy.github.io/readmezoom/?lang=zh)展示横屏网页应用。
 - [终端命令](https://suzhiboy.github.io/readmezoom/?example=terminal&lang=zh)依次介绍命令、结果和报告。
 - [手机应用](https://suzhiboy.github.io/readmezoom/?example=mobile&lang=zh)演示如何导览竖屏截图。
+- [双截图导览](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=zh)从项目看板淡入项目详情。[查看导出的 SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg)。
 
-每个示例都有三个可以编辑的焦点。在编辑器里点「查看示例」即可切换或复制链接。
+每个示例都有可以编辑的焦点。在编辑器里点「查看示例」即可切换或复制链接。
 
 ## 使用方法
 
@@ -25,11 +26,13 @@
 2. 点击需要聚焦的位置，在侧栏调整说明、缩放倍数和停留时间。按「播放」查看运镜。
 3. 下载文件，把文件放在 README 旁边，再粘贴导出窗口提供的 Markdown。文件放在其他目录时，记得修改引用路径。
 
+需要演示多个界面时，点「添加截图」，一段导览最多四张。可按缩略图切换编辑，再用箭头调整顺序。导出画幅以第一张图和主题边框为准，其他图片等比放入，播放时在截图间淡入淡出。SVG、GIF 和 MP4 导出整段导览，PNG 则以第一张图作为封面。
+
 SVG 适合嵌入 README。需要更广泛的兼容性可选 GIF。PNG 是静态全景。浏览器支持 H.264 编码时，还可以导出静音的 24 帧每秒 MP4，用于社交平台或视频附件。[查看 MP4 导出示例](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4)
 
 选择 SVG 或 GIF 时，可以勾选减少动态效果选项，再下载动画与 PNG 两个文件，复制会自动选择静态图片的 HTML 代码。MP4 生成的是视频链接。
 
-项目设置文件只保存焦点和样式。加载设置时会自动勾选「保留焦点」，之后打开对应截图即可继续编辑。
+项目设置文件保存当前截图的焦点和导览样式。加载设置时会自动勾选「保留焦点」，之后打开对应截图即可继续编辑。多图项目可以选择「连同图片保存导览」。这个 JSON 包含截图本身，分享前请确认每张图都可以公开。
 
 在十张真实网页截图中，默认 SVG 导出比 GIF 的体积中位小约 68%。[查看实测数据与导出设置](benchmark.md)。
 

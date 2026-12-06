@@ -40,7 +40,9 @@ export function ExamplesDialog({ lang, onChoose, dialog }: {
         const { title, hint } = example.text[lang]
         return <article key={id} className="example-card">
           <button className="example-open" onClick={() => { dialog.current?.close(); onChoose(id) }}>
-            <span className={`example-thumb ${id}`}><img src={`${import.meta.env.BASE_URL}${example.asset}`} alt="" /></span>
+            <span className={`example-thumb ${id}`}>
+              {example.shots.map(({ asset }) => <img key={asset} src={`${import.meta.env.BASE_URL}${asset}`} alt="" />)}
+            </span>
             <span className="example-name">{title}<ArrowUpRight size={16} /></span>
             <span className="example-hint">{hint}</span>
           </button>

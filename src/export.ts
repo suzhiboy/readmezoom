@@ -1,7 +1,9 @@
 import type { Screenshot } from './input.ts'
-import { drawFrame, escapeXml, makeSvg } from './render.ts'
-import { buildTimeline, fitFrame } from './scene.ts'
-import type { Project } from './scene.ts'
+import { drawTourFrame, escapeXml, makeTourSvg } from './render.ts'
+import { fitFrame } from './scene.ts'
+import type { Theme } from './scene.ts'
+import { buildTour } from './tour.ts'
+import type { Shot } from './tour.ts'
 
 export type Format = 'svg' | 'gif' | 'mp4' | 'png'
 
@@ -30,8 +32,12 @@ function canvasFor(frame: ReturnType<typeof fitFrame>, readFrequently = false) {
   return { canvas, context }
 }
 
-async function gifInWorker(source: Screenshot, project: Project, onProgress: (n: number) => void, signal: AbortSignal) {
-  const image = await (await fetch(source.url, { signal })).blob()
+async function gifInWorker(shots: Shot<Screenshot>[], theme: Theme, onProgress: (n: number) => void, signal: AbortSignal) {
+  const payload = await Promise.all(shots.map(async ({ source, points }) => ({
+    image: await (await fetch(source.url, { signal })).blob(),
+    size: { width: source.width, height: source.height },
+    points,
+  })))
   signal.throwIfAborted()
   return new Promise<Blob>((resolve, reject) => {
     const worker = new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' })
@@ -50,34 +56,35 @@ async function gifInWorker(source: Screenshot, project: Project, onProgress: (n:
         resolve(new Blob([data.bytes], { type: 'image/gif' }))
       } else onProgress(data.progress)
     }
-    worker.postMessage({ image, project, size: { width: source.width, height: source.height } })
+    worker.postMessage({ shots: payload, theme })
   })
 }
 
-export async function exportImage(source: Screenshot, project: Project, format: Format, onProgress: (n: number) => void, signal: AbortSignal) {
+export async function exportImage(shots: Shot<Screenshot>[], theme: Theme, format: Format, onProgress: (n: number) => void, signal: AbortSignal) {
   signal.throwIfAborted()
-  if (format === 'svg') return new Blob([makeSvg(source, project)], { type: 'image/svg+xml;charset=utf-8' })
+  if (format === 'svg') return new Blob([makeTourSvg(shots, theme)], { type: 'image/svg+xml;charset=utf-8' })
   if (format === 'mp4') {
     const { exportMp4 } = await import('./mp4.ts')
-    return exportMp4(source, project, onProgress, signal)
+    return exportMp4(shots, theme, onProgress, signal)
   }
   if (format === 'png') {
-    const frame = fitFrame(source)
+    const cover = shots.slice(0, 1)
+    const frame = fitFrame(cover[0].source)
     const { canvas, context } = canvasFor(frame)
-    drawFrame(context, source.element, frame, project, buildTimeline(project.points))
+    drawTourFrame(context, cover, frame, theme, buildTour(cover), 0)
     return new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable'))))
   }
   if (typeof OffscreenCanvas !== 'undefined' && typeof Worker !== 'undefined') {
     try {
-      return await gifInWorker(source, project, onProgress, signal)
+      return await gifInWorker(shots, theme, onProgress, signal)
     } catch {
       signal.throwIfAborted()
       onProgress(0)
     }
   }
   const { encodeGif } = await import('./gif.ts')
-  const { context } = canvasFor(fitFrame(source, 540), true)
-  const bytes = await encodeGif(source.element, source, project, context, onProgress, signal)
+  const { context } = canvasFor(fitFrame(shots[0].source, 540), true)
+  const bytes = await encodeGif(shots, theme, context, onProgress, signal)
   return new Blob([bytes], { type: 'image/gif' })
 }

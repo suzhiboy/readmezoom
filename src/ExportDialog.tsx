@@ -5,20 +5,21 @@ import type { Format } from './export.ts'
 import { downloadFile } from './input.ts'
 import type { Screenshot } from './input.ts'
 import type { messages } from './i18n.ts'
-import type { Project } from './scene.ts'
+import type { Theme } from './scene.ts'
+import type { Shot } from './tour.ts'
 
 export type Copy = typeof messages.en
 const formatIcons = { svg: Film, gif: FileImage, mp4: Video, png: Image }
 const siteUrl = import.meta.env.VITE_PUBLIC_EDITOR_URL ||
   (location.hostname.endsWith('.github.io') ? new URL('./', location.href).href : undefined)
 
-export function ExportDialog({ source, project, words, onClose }: {
-  source: Screenshot; project: Project; words: Copy; onClose: () => void
+export function ExportDialog({ shots, theme, words, onClose }: {
+  shots: Shot<Screenshot>[]; theme: Theme; words: Copy; onClose: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const job = useRef<AbortController | null>(null)
   const snippet = useRef<HTMLTextAreaElement>(null)
-  const [format, setFormat] = useState<Format>(project.points.length ? 'svg' : 'png')
+  const [format, setFormat] = useState<Format>(shots.length > 1 || shots[0].points.length ? 'svg' : 'png')
   const [name, setName] = useState('readme-demo')
   const [alt, setAlt] = useState('')
   const [credit, setCredit] = useState(false)
@@ -45,7 +46,7 @@ export function ExportDialog({ source, project, words, onClose }: {
     setStatus('')
     setProgress(0)
     try {
-      const blob = await exportImage(source, project, target, setProgress, controller.signal)
+      const blob = await exportImage(shots, theme, target, setProgress, controller.signal)
       if (!controller.signal.aborted) {
         downloadFile(blob, exportFilename(name, target))
         setStatus(words.ready)

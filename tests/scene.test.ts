@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildTimeline, cover, focusCamera, frameAt, parseProject, sample } from '../src/scene.ts'
-import { callout, makeSvg, gifSamples } from '../src/render.ts'
+import { callout, makeSvg, makeTourSvg, gifSamples, tourGifSamples } from '../src/render.ts'
+import { buildTour, fitShot, tourFrameAt } from '../src/tour.ts'
 
 test('camera keeps screenshots covered when focus is at any corner', () => {
   for (const x of [0, 1]) for (const y of [0, 1]) {
@@ -52,4 +53,25 @@ test('captions fit wide glyphs, and edge callouts stay inside the exported frame
   const svg = makeSvg({ ...size, url: 'data:image/png;base64,AAAA' }, { ...sample, points: [point] })
   assert.ok(svg.includes(label))
   assert.ok(!svg.includes('\u0000'))
+})
+
+test('a two-shot tour holds the common frame, crossfades at both boundaries, and keeps GIF timing', () => {
+  const shots = [
+    { source: { width: 800, height: 480, url: 'data:image/png;base64,AAAA' }, points: sample.points },
+    { source: { width: 300, height: 600, url: 'data:image/png;base64,BBBB' }, points: [] },
+  ]
+  const tour = buildTour(shots)
+  const firstEnd = tour.scenes[0].end
+  assert.equal(tourFrameAt(tour, firstEnd - 0.01).fade, undefined)
+  assert.ok(Math.abs(tourFrameAt(tour, firstEnd + tour.fade / 2).fade!.opacity - 0.5) < 0.0001)
+  assert.equal(tourFrameAt(tour, firstEnd + tour.fade).index, 1)
+  const loop = tourFrameAt(tour, tour.duration).fade!
+  assert.equal(loop.index, 0)
+  assert.ok(Math.abs(loop.opacity - 1) < 0.0001)
+  assert.deepEqual(fitShot(shots[1].source, shots[0].source), { x: 280, y: 0, width: 240, height: 480 })
+  assert.equal(tourGifSamples(tour).reduce((ms, sample) => ms + sample.delay, 0), Math.round(tour.duration * 1000))
+  const svg = makeTourSvg(shots, 'minimal')
+  assert.equal(svg.match(/data:image\/png/g)?.length, 2)
+  assert.match(svg, /tour-loop/)
+  assert.match(svg, /shot-1-fade/)
 })

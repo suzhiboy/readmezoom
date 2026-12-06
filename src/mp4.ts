@@ -1,17 +1,19 @@
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, canEncodeVideo } from 'mediabunny'
 import type { Screenshot } from './input.ts'
-import { drawFrame } from './render.ts'
-import { buildTimeline, fitFrame } from './scene.ts'
-import type { Project } from './scene.ts'
+import { drawTourFrame, tourOverlay } from './render.ts'
+import { fitFrame } from './scene.ts'
+import type { Theme } from './scene.ts'
+import { buildTour } from './tour.ts'
+import type { Shot } from './tour.ts'
 
 const frameRate = 24
 const even = (dimension: number) => Math.max(16, Math.ceil(dimension / 2) * 2)
 
 export async function exportMp4(
-  source: Screenshot, project: Project, onProgress: (progress: number) => void, signal: AbortSignal,
+  shots: Shot<Screenshot>[], theme: Theme, onProgress: (progress: number) => void, signal: AbortSignal,
 ) {
   signal.throwIfAborted()
-  const imageFrame = fitFrame(source)
+  const imageFrame = fitFrame(shots[0].source)
   const width = even(imageFrame.totalWidth)
   const height = even(imageFrame.totalHeight)
   const canEncode = await canEncodeVideo('avc', { width, height, frameRate, quality: QUALITY_HIGH })
@@ -25,8 +27,9 @@ export async function exportMp4(
   if (!context) throw new Error('Canvas unavailable')
 
   const frame = { ...imageFrame, totalWidth: width, totalHeight: height }
-  const timeline = buildTimeline(project.points)
-  const frames = Math.ceil(timeline.duration * frameRate)
+  const tour = buildTour(shots)
+  const frames = Math.ceil(tour.duration * frameRate)
+  const overlay = tourOverlay(frame, shots.length)
   const target = new BufferTarget()
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target })
   const video = new CanvasSource(canvas, { codec: 'avc', quality: QUALITY_HIGH })
@@ -39,7 +42,7 @@ export async function exportMp4(
     for (let index = 0; index < frames; index++) {
       signal.throwIfAborted()
       const time = index / frameRate
-      drawFrame(context, source.element, frame, project, timeline, time)
+      drawTourFrame(context, shots, frame, theme, tour, time, overlay)
       await video.add(time, 1 / frameRate)
       if (index % 6 === 0 || index === frames - 1) {
         onProgress((index + 1) / frames * 0.98)
