@@ -1,0 +1,31 @@
+name: Share first-use feedback
+description: Tell us where you got stuck or how long your first tour took.
+title: "First use: "
+body:
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How far did you get?
+      options:
+        - I could not open my screenshot
+        - I opened a screenshot but could not add or preview focus points
+        - I made a tour but could not download it
+        - I downloaded a tour but could not show it in my README
+        - I published or downloaded the tour successfully
+    validations:
+      required: true
+  - type: dropdown
+    id: duration
+    attributes:
+      label: How long did your first tour take?
+      description: Count from opening the editor with a screenshot ready through first download.
+      options:
+        - "30 seconds or less"
+        - "31–60 seconds"
+        - "Over one minute"
+        - "I did not finish or did not time it"
+  - type: textarea
+    id: details
+    attributes:
+      label: What took the most effort?
+      description: Include your browser and the step that slowed you down. Only attach images you can share publicly.

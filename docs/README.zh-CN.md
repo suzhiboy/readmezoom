@@ -2,7 +2,7 @@
 
 让 GitHub README 里的截图动起来。粘贴一张截图，点出要展示的区域，就能导出一段运镜导览。
 
-[打开编辑器](https://suzhiboy.github.io/readmezoom/) · [English](../README.md) · [GIF 示例](assets/readme-demo.gif)
+[打开中文编辑器](https://suzhiboy.github.io/readmezoom/?lang=zh) · [观看实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4) · [English](../README.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme-demo.png">
@@ -13,9 +13,9 @@
 
 ## 试用示例
 
-- [项目看板](https://suzhiboy.github.io/readmezoom/)展示横屏网页应用。
-- [终端命令](https://suzhiboy.github.io/readmezoom/?example=terminal)依次介绍命令、结果和报告。
-- [手机应用](https://suzhiboy.github.io/readmezoom/?example=mobile)演示如何导览竖屏截图。
+- [项目看板](https://suzhiboy.github.io/readmezoom/?lang=zh)展示横屏网页应用。
+- [终端命令](https://suzhiboy.github.io/readmezoom/?example=terminal&lang=zh)依次介绍命令、结果和报告。
+- [手机应用](https://suzhiboy.github.io/readmezoom/?example=mobile&lang=zh)演示如何导览竖屏截图。
 
 每个示例都有三个可以编辑的焦点。在编辑器里点「查看示例」即可切换或复制链接。
 
@@ -40,6 +40,6 @@ npm ci
 npm run dev
 ```
 
-欢迎在 [案例收集](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml) 分享你制作的公开 README 导览。
+欢迎在[案例收集](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml)分享你制作的公开 README 导览。也可以提交[首次试用反馈](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml)，告诉我们导出用了多久，或卡在了哪一步。
 
 [MIT 许可证](../LICENSE)

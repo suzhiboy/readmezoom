@@ -13,7 +13,11 @@ export function ExamplesDialog({ lang, onChoose, dialog }: {
   const words = messages[lang]
   const linkInput = useRef<HTMLInputElement>(null)
   const [shared, setShared] = useState<{ id: ExampleId; copied: boolean } | null>(null)
-  const shareUrl = (id: ExampleId) => exampleLink(new URL(location.pathname, location.origin), id).href
+  const shareUrl = (id: ExampleId) => {
+    const url = exampleLink(new URL(location.pathname, location.origin), id)
+    url.searchParams.set('lang', lang)
+    return url.href
+  }
   const repository = import.meta.env.VITE_REPOSITORY_URL
 
   async function copyLink(id: ExampleId) {

@@ -75,3 +75,8 @@ const zh: Messages = {
 }
 export const messages = { en, zh }
 export type Language = keyof typeof messages
+
+export function languageFromUrl(url: URL): Language | undefined {
+  const lang = url.searchParams.get('lang')
+  if (lang === 'en' || lang === 'zh') return lang
+}

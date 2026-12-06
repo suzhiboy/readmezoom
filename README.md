@@ -2,7 +2,7 @@
 
 Turn one screenshot into an animated tour for your GitHub README. Paste an image, mark the areas you want to show, and export a demo.
 
-[Open the editor](https://suzhiboy.github.io/readmezoom/) · [简体中文](docs/README.zh-CN.md) · [GIF example](docs/assets/readme-demo.gif)
+[Open the editor](https://suzhiboy.github.io/readmezoom/?lang=en) · [Watch the walkthrough](https://suzhiboy.github.io/readmezoom/launch/walkthrough-en.mp4) · [简体中文](docs/README.zh-CN.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme-demo.png">
@@ -46,6 +46,6 @@ The static build is in `dist/`. The included GitHub Actions workflow deploys it 
 
 ## Share a tour or report an issue
 
-Share a public README using ReadmeZoom in a [showcase issue](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml). For a bug, tell us your browser and what you tried. Use an example or a screenshot you are comfortable sharing.
+Share a public README using ReadmeZoom in a [showcase issue](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml). If you got stuck or timed your first tour, send [first-use feedback](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml). Only attach screenshots you are comfortable sharing.
 
 [MIT license](LICENSE)

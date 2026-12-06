@@ -14,6 +14,16 @@ body:
     attributes:
       label: What did you make?
       description: Tell us what you highlighted and anything that would make your next tour easier.
+  - type: dropdown
+    id: first-export
+    attributes:
+      label: How long did your first tour take?
+      description: Optional. Estimate from opening the editor with an image ready through first download.
+      options:
+        - "30 seconds or less"
+        - "31–60 seconds"
+        - "Over one minute"
+        - "I did not time it"
   - type: checkboxes
     id: permission
     attributes:

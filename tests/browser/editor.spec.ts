@@ -61,7 +61,7 @@ test('open and share editable examples without adding a user image to the link',
     })
   })
   await gallery.getByRole('button', { name: 'Copy example link · Mobile app' }).click()
-  await expect(gallery.getByRole('textbox')).toHaveValue(/\/\?example=mobile$/)
+  await expect(gallery.getByRole('textbox')).toHaveValue(/\/\?example=mobile&lang=en$/)
   await gallery.getByRole('button', { name: /^Mobile app Highlight/ }).click()
   await expect(page.getByTitle('fieldnotes-mobile.png')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Gradient', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -72,6 +72,17 @@ test('open and share editable examples without adding a user image to the link',
   await expect(page.getByTitle('my-local-image.png')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('.point-list .point')).toHaveCount(0)
+})
+
+test('shared links open in the requested language and load translated example captions', async ({ page }) => {
+  await page.goto('/?example=terminal&lang=zh')
+  await expect(page.getByRole('heading', { name: '让截图动起来' })).toBeVisible()
+  await expect(page.locator('.point-list .point').first()).toContainText('运行检查')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+  await page.getByRole('button', { name: 'English', exact: true }).click()
+  await expect(page).toHaveURL(/\?example=terminal&lang=en$/)
+  await page.reload()
+  await expect(page.locator('.point-list .point').first()).toContainText('Run the check')
 })
 
 test('SVG animates as a document image, reduced motion is static, PNG and GIF decode', async ({ page }, testInfo) => {

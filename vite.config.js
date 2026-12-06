@@ -1,3 +1,38 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
-export default defineConfig({ base: './' })
+export default defineConfig(({ mode }) => {
+  const { VITE_PUBLIC_EDITOR_URL } = loadEnv(mode, process.cwd())
+  const homepage = new URL(VITE_PUBLIC_EDITOR_URL || 'https://suzhiboy.github.io/readmezoom/')
+  homepage.pathname = homepage.pathname.replace(/\/*$/, '/')
+  const shareCard = new URL('share-card.png', homepage).href
+  const title = 'ReadmeZoom — Animated tours for your GitHub README'
+  const description = 'Paste a screenshot, pick the details, and export an animated demo. Free, open source, and local to your browser.'
+  return {
+    base: './',
+    plugins: [{
+      name: 'share-preview',
+      transformIndexHtml() {
+        const openGraph = {
+          'og:type': 'website',
+          'og:url': homepage.href,
+          'og:title': title,
+          'og:description': description,
+          'og:image': shareCard,
+          'og:image:alt': 'ReadmeZoom editor with three focus points on an example dashboard.',
+          'og:image:width': '1200',
+          'og:image:height': '630',
+        }
+        return [
+          ...Object.entries(openGraph).map(([property, content]) => ({ tag: 'meta', attrs: { property, content } })),
+          ...Object.entries({
+            'twitter:card': 'summary_large_image',
+            'twitter:title': title,
+            'twitter:description': description,
+            'twitter:image': shareCard,
+            'twitter:image:alt': openGraph['og:image:alt'],
+          }).map(([name, content]) => ({ tag: 'meta', attrs: { name, content } })),
+        ]
+      },
+    }],
+  }
+})

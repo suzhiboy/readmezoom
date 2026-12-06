@@ -9,7 +9,7 @@ import { ExportDialog } from './ExportDialog.tsx'
 import { ExamplesDialog } from './ExamplesDialog.tsx'
 import { defaultExample, exampleFromUrl, exampleLink, exampleProject, examples } from './examples.ts'
 import type { ExampleId } from './examples.ts'
-import { messages } from './i18n.ts'
+import { languageFromUrl, messages } from './i18n.ts'
 import type { Language } from './i18n.ts'
 import { downloadFile, screenshotFrom } from './input.ts'
 import type { Screenshot } from './input.ts'
@@ -21,6 +21,8 @@ const assetBase = import.meta.env.BASE_URL
 const repository = import.meta.env.VITE_REPOSITORY_URL
 
 function getLanguage(): Language {
+  const urlLanguage = languageFromUrl(new URL(location.href))
+  if (urlLanguage) return urlLanguage
   try { return localStorage.getItem('readmezoom-language') === 'zh' ? 'zh' : 'en' }
   catch { return 'en' }
 }
@@ -98,8 +100,18 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
-    try { localStorage.setItem('readmezoom-language', lang) } catch { /* private browsing */ }
   }, [lang])
+
+  const changeLanguage = () => {
+    const next = lang === 'en' ? 'zh' : 'en'
+    setLanguage(next)
+    try { localStorage.setItem('readmezoom-language', next) } catch { /* private browsing */ }
+    const url = new URL(location.href)
+    if (url.searchParams.has('lang')) {
+      url.searchParams.set('lang', next)
+      history.replaceState(history.state, '', url)
+    }
+  }
 
   const modalOpen = () => exportOpen || guide.current?.open || gallery.current?.open
 
@@ -220,7 +232,7 @@ export function App() {
       <div className="header-actions">
         {repository && <a className="icon-btn" href={repository} aria-label="GitHub" title="GitHub"><Github size={19} /></a>}
         <button className="icon-btn" title={words.guide} aria-label={words.guide} onClick={() => guide.current?.showModal()}><CircleHelp size={19} /></button>
-        <button className="button locale" onClick={() => setLanguage(lang === 'en' ? 'zh' : 'en')} lang={lang === 'en' ? 'zh-CN' : 'en'}>{lang === 'en' ? '中文' : 'English'}</button>
+        <button className="button locale" onClick={changeLanguage} lang={lang === 'en' ? 'zh-CN' : 'en'}>{lang === 'en' ? '中文' : 'English'}</button>
         <button className="button primary" disabled={!ready} onClick={() => { setPlaying(false); setExportOpen(true) }}><Download size={16} />{words.export}</button>
       </div>
     </header>
