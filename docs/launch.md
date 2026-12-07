@@ -42,3 +42,7 @@ Ask a developer who has never tried ReadmeZoom to start with a PNG or JPEG ready
 ## Baseline
 
 On December 7, 2026 (Asia/Shanghai), GitHub reported 0 stars, 0 forks, 0 unique repository visitors, and 0 unique cloners. ReadmeZoom v1.3.0 was available. No third-party README adoption had been verified. GitHub's traffic figures cover repository activity and exclude editor visits.
+
+## Published posts
+
+- December 7, 2026 at 15:27 (Asia/Shanghai). First English launch post for open-source maintainers in DEV Community's `#showdev` feed. The post links to the editable walkthrough, its GIF and SVG exports, and the first-use feedback form. [DEV launch post](https://dev.to/suzhiboy/readmezoom-turns-screenshots-into-animated-github-readme-tours-4gg4)
