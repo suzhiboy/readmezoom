@@ -39,6 +39,8 @@ Ask a developer who has never tried ReadmeZoom to start with a PNG or JPEG ready
 - Count distinct third-party public READMEs only when the published README includes a ReadmeZoom tour. Keep contributor examples separate from these adoption numbers.
 - Review the 200-Star and 20 adopted-README targets after 30 days. Review cumulative milestones of 400, 650, and 1,000 Stars at days 45, 60, and 90.
 
+To capture the GitHub snapshot, run `node scripts/record-launch-metrics.mjs` with `GH_TOKEN` or `GITHUB_TOKEN` set to a token that can read repository traffic. The command saves stars, forks, daily views and clones, and top referrers in a timestamped `.launch-metrics/` file that Git ignores. Overlapping 14-day snapshots describe the same visits on overlapping dates. Review daily counts for trends and keep verified README adoptions in a separate record. [GitHub Traffic API](https://docs.github.com/en/rest/metrics/traffic)
+
 ## Baseline
 
 On December 7, 2026 (Asia/Shanghai), GitHub reported 0 stars, 0 forks, 0 unique repository visitors, and 0 unique cloners. ReadmeZoom v1.3.0 was available. No third-party README adoption had been verified. GitHub's traffic figures cover repository activity and exclude editor visits.
