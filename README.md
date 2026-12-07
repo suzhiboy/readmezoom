@@ -29,7 +29,9 @@ To show several screens in the same tour, choose **Add screenshots** and add up 
 
 Use SVG for a self-contained animation, GIF to share where SVG is unsupported, or PNG for a static overview. For a video attachment, choose MP4. It makes a silent 24 fps clip on devices where the browser can encode H.264. The MP4 Markdown snippet links to the file. For an inline README animation, use SVG or GIF.
 
-Enable the PNG fallback with SVG or GIF if you want a static image for readers who prefer reduced motion. Download both files when using this option. You can also [try an example exported as MP4](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4).
+Enable the PNG fallback with SVG or GIF to show a static image to readers who prefer reduced motion. Download both files and put them in the same asset folder. The generated `<picture>` markup lets the reader's browser choose which file to display. You can also [try an example exported as MP4](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4).
+
+After committing the files, open the rendered README on GitHub and check that the export displays. If the image is missing, check that the README and the export are on the same branch and that the actual filename, including case, matches the snippet. The asset folder is relative to the README. For example, a README in `docs/` can reach a top-level `assets/` folder with `../assets`. If the PNG fallback is enabled, check that its file is present too. A static preview is expected when your browser reports a reduced-motion preference. [Relative paths on GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes#relative-links-and-image-paths-in-markdown-files)
 
 On ten public website screenshots, the default SVG export was 68% smaller than GIF at the median. [See the measurements and format settings](docs/benchmark.md).
 

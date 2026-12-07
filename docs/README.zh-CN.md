@@ -29,7 +29,9 @@
 
 SVG 适合嵌入 README。需要更广泛的兼容性可选 GIF。PNG 是静态全景。浏览器支持 H.264 编码时，还可以导出静音的 24 帧每秒 MP4，用于社交平台或视频附件。[查看 MP4 导出示例](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4)
 
-选择 SVG 或 GIF 时，可以勾选减少动态效果选项，再下载动画与 PNG 两个文件，复制会自动选择静态图片的 HTML 代码。MP4 生成的是视频链接。
+选择 SVG 或 GIF 时，可以勾选减少动态效果选项。下载动画和 PNG 两个文件，把它们放到同一个素材目录，再复制生成的 `<picture>` 代码。读者的浏览器会根据其减少动态效果偏好选择显示动画或静态图。MP4 生成的是视频链接。
+
+提交后，在 GitHub 打开渲染后的 README，确认导出文件正常显示。如果图像没有显示，先确认 README 和导出文件在同一分支，再检查实际文件名和大小写是否与代码一致。素材目录从 README 所在位置算起。例如，`docs/` 中的 README 可以用 `../assets` 引用仓库根目录的 `assets/`。如果启用了静态回退，也要确认 PNG 已一起提交。浏览器启用减少动态效果偏好时，显示静态图是预期行为。[GitHub 相对路径说明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes#relative-links-and-image-paths-in-markdown-files)
 
 点击「连同图片保存导览」，即可下载包含所有截图、焦点和导览样式的 JSON 文件。之后用文件夹按钮打开它，就能继续编辑。分享前请确认每张图都可以公开。要在另一张图上复用当前焦点和样式，可以选择「保存项目设置」。
 
