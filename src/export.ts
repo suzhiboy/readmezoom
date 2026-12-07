@@ -8,8 +8,11 @@ import type { Shot } from './tour.ts'
 export type Format = 'svg' | 'gif' | 'mp4' | 'png'
 
 export function exportFilename(value: string, format: Format) {
-  const name = value.trim().replace(/\.(svg|gif|mp4|png)$/i, '')
-    .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 75)
+  const name = value.trim()
+    .replace(/\.(svg|gif|mp4|png)$/i, '')
+    .replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 75).replace(/[\uD800-\uDBFF]$/, '')
   return `${name || 'readme-demo'}.${format}`
 }
 
@@ -21,7 +24,7 @@ export function toMarkdown(file: string, alt: string, { assetFolder = '', credit
   const folders = assetFolder.trim().split(/[\\/]+/).filter(part => part && part !== '.')
   const encodedFolders = folders.map(part => encodeURIComponent(part).replaceAll('(', '%28').replaceAll(')', '%29'))
   const base = folders[0] === '..' ? '' : './'
-  const path = (name: string) => base + [...encodedFolders, name].join('/')
+  const path = (name: string) => base + [...encodedFolders, encodeURIComponent(name)].join('/')
   const escaped = alt.trim().replace(/[\\\[\]`!*_~<>]/g, '\\$&').replace(/[\r\n]+/g, ' ')
   const embed = file.endsWith('.mp4')
     ? `[${escaped || 'Watch the demo video'}](${path(file)})`

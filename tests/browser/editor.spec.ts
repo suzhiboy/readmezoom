@@ -291,6 +291,23 @@ test('SVG animates as a document image, reduced motion is static, PNG and GIF de
   }
 })
 
+test('keep Chinese export filenames and link to both files in the README', async ({ page }) => {
+  await page.goto('/?lang=zh')
+  await expect(page.locator('.source-frame > img')).toBeVisible()
+  await page.getByRole('button', { name: '导出', exact: true }).click()
+  await page.getByLabel('文件名', { exact: true }).fill('项目导览')
+  const markdown = page.getByLabel('用于 README 的 Markdown')
+  const basename = encodeURIComponent('项目导览')
+  await expect(markdown).toHaveValue(`![产品截图导览](./${basename}.svg)`)
+
+  await page.getByRole('checkbox', { name: '为偏好减少动态效果的读者提供 PNG' }).check()
+  const markup = await markdown.inputValue()
+  expect(markup).toContain(`src="./${basename}.svg"`)
+  expect(markup).toContain(`srcset="./${basename}.png"`)
+  expect((await download(page, '下载')).name).toBe('项目导览.svg')
+  expect((await download(page, '下载 PNG')).name).toBe('项目导览.png')
+})
+
 test('download a playable MP4 on browsers with H.264 encoding, or explain unavailability', async ({ page }) => {
   test.setTimeout(60_000)
   await openEditor(page)
