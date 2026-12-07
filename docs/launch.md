@@ -46,3 +46,7 @@ On December 7, 2026 (Asia/Shanghai), GitHub reported 0 stars, 0 forks, 0 unique 
 ## Published posts
 
 - December 7, 2026 at 15:27 (Asia/Shanghai). First English launch post for open-source maintainers in DEV Community's `#showdev` feed. The post links to the editable walkthrough, its GIF and SVG exports, and the first-use feedback form. [DEV launch post](https://dev.to/suzhiboy/readmezoom-turns-screenshots-into-animated-github-readme-tours-4gg4)
+
+## Directory submissions
+
+- December 7, 2026 (Asia/Shanghai). Proposed one ReadmeZoom entry in Awesome README Tools for developers looking for README utilities. The pull request includes the source repository and a live example for reviewers. [Submission #60](https://github.com/dhyeythumar/awesome-readme-tools/pull/60)
