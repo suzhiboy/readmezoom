@@ -240,6 +240,53 @@ test('start a fresh tour from a shared walkthrough and preserve the original on 
   await expect(page).toHaveURL(/\/\?lang=en$/)
 })
 
+test('start with only the imported screenshots when dropping onto an untouched example', async ({ page }) => {
+  await page.goto('/?example=walkthrough&lang=en')
+  const scenes = page.locator('.scene-thumb')
+  await expect(scenes).toHaveCount(2)
+  const screenshot = Array.from(await readFile('docs/assets/readme-demo.png'))
+
+  await page.locator('.source-frame.editable').evaluate((frame, bytes) => {
+    const files = new DataTransfer()
+    for (const name of ['overview.png', 'detail.png', 'settings.png', 'results.png']) {
+      files.items.add(new File([new Uint8Array(bytes)], name, { type: 'image/png' }))
+    }
+    frame.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: files }))
+  }, screenshot)
+
+  await expect(scenes).toHaveCount(4)
+  await expect(scenes.nth(0)).toHaveAccessibleName('Screenshot 1 · overview.png')
+  await expect(scenes.nth(3)).toHaveAccessibleName('Screenshot 4 · results.png')
+  await expect(page.locator('.point-list .point')).toHaveCount(0)
+})
+
+test('paste starts a tour from an untouched example and replaces only the selected image after editing', async ({ page }) => {
+  const screenshot = Array.from(await readFile('docs/assets/readme-demo.png'))
+  async function paste() {
+    await page.evaluate(bytes => {
+      const files = new DataTransfer()
+      files.items.add(new File([new Uint8Array(bytes)], 'pasted.png', { type: 'image/png' }))
+      const event = new ClipboardEvent('paste', { cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: files })
+      window.dispatchEvent(event)
+    }, screenshot)
+    await expect(page.getByTitle('pasted.png')).toBeVisible()
+  }
+
+  const scenes = page.locator('.scene-thumb')
+  await page.goto('/?example=walkthrough&lang=en')
+  await expect(scenes).toHaveCount(2)
+  await paste()
+  await expect(scenes).toHaveCount(1)
+
+  await page.goto('/?example=walkthrough&lang=en')
+  await expect(scenes).toHaveCount(2)
+  await page.getByLabel('Caption', { exact: true }).fill('A custom first focus')
+  await paste()
+  await expect(scenes).toHaveCount(2)
+  await expect(scenes.nth(1)).toHaveAccessibleName('Screenshot 2 · almanac-project.png')
+})
+
 test('SVG animates as a document image, reduced motion is static, PNG and GIF decode', async ({ page }, testInfo) => {
   test.setTimeout(60_000)
   await openEditor(page)
