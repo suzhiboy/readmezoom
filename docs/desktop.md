@@ -4,6 +4,8 @@ Download the Windows x64 setup file from [GitHub Releases](https://github.com/su
 
 Click **Check for updates** in the toolbar to see whether a newer version is available. Save your editable tour before choosing **Download and install**. Checking and downloading an update requires a connection to GitHub. The app verifies the installer signature before starting the Windows installer.
 
+For an update from a setup file, save your tour as JSON, close ReadmeZoom, and run the newer setup file over the existing installation. Reopen the saved tour from the folder button after setup. The Windows 1.5.0 to 1.5.1 upgrade was tested with a saved tour and a Chinese language preference.
+
 ## Build on Windows
 
 Install Node.js 22.16 or later, the stable Rust MSVC toolchain, Microsoft C++ Build Tools, and WebView2. From the repository root, run `npm ci`. Provide `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` for the configured update signing key, then run `npm run desktop -- build --ci`. The NSIS installer and `.sig` file are in `src-tauri/target/release/bundle/nsis/`. [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) · [Tauri update signing](https://v2.tauri.app/plugin/updater/#signing-updates)
