@@ -11,6 +11,8 @@
 
 试用链接会直接打开这段可编辑的导览。点「播放」预览，或点「新建导览」从自己的截图开始。图片处理在浏览器本地完成，无需账号或上传，导出文件也没有强制水印。
 
+Windows x64 桌面版会在独立窗口打开编辑器，断网也能导入截图、编辑、保存和导出导览。点击右上角的刷新图标可以检查更新，有新版时可直接在应用内安装。[Windows 下载](https://github.com/suzhiboy/readmezoom/releases) · [桌面版构建说明](desktop.md)
+
 ## 更多示例
 
 - [项目看板](https://suzhiboy.github.io/readmezoom/?lang=zh)展示横屏网页应用。

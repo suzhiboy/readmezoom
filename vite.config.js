@@ -9,6 +9,9 @@ export default defineConfig(({ mode }) => {
   const description = 'Turn up to four screenshots into an animated tour for your GitHub README. Free, open source, and entirely in your browser.'
   return {
     base: './',
+    define: mode === 'desktop' ? {
+      'import.meta.env.VITE_PUBLIC_EDITOR_URL': JSON.stringify(homepage.href),
+    } : undefined,
     plugins: [{
       name: 'share-preview',
       transformIndexHtml() {

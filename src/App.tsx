@@ -19,6 +19,7 @@ import type { Focus, Project, Theme } from './scene.ts'
 import { SceneStrip } from './SceneStrip.tsx'
 import { Stage } from './Stage.tsx'
 import { TourPreview } from './TourPreview.tsx'
+import { DesktopUpdate } from './DesktopUpdate.tsx'
 import { buildTour, maxShots, tourFrameAt } from './tour.ts'
 import type { Shot } from './tour.ts'
 
@@ -167,11 +168,11 @@ export function App() {
     }
   }
 
-  const modalOpen = () => exportOpen || guide.current?.open || gallery.current?.open
+  const modalOpen = () => exportOpen || document.querySelector('dialog[open]') !== null
 
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
-      if (exportOpen || guide.current?.open || gallery.current?.open) return
+      if (exportOpen || document.querySelector('dialog[open]')) return
       const files = Array.from(event.clipboardData?.files ?? [])
       if (!files.length) return
       event.preventDefault()
@@ -340,6 +341,7 @@ export function App() {
     <header className="top-bar">
       <a href="./" className="brand"><img src={`${assetBase}mark.svg`} alt="" width="34" height="34" />ReadmeZoom</a>
       <div className="header-actions">
+        {import.meta.env.MODE === 'desktop' && <DesktopUpdate lang={lang} />}
         {repository && <a className="icon-btn" href={repository} aria-label="GitHub" title="GitHub"><Github size={19} /></a>}
         <button className="icon-btn" title={words.guide} aria-label={words.guide} onClick={() => guide.current?.showModal()}><CircleHelp size={19} /></button>
         <button className="button locale" onClick={changeLanguage} lang={lang === 'en' ? 'zh-CN' : 'en'}>{lang === 'en' ? '中文' : 'English'}</button>

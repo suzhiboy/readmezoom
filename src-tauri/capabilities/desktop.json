@@ -1,0 +1,6 @@
+{
+  "identifier": "desktop",
+  "description": "Check for and install signed ReadmeZoom updates",
+  "windows": ["main"],
+  "permissions": ["core:default", "updater:default"]
+}

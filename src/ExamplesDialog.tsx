@@ -14,7 +14,8 @@ export function ExamplesDialog({ lang, onChoose, dialog }: {
   const linkInput = useRef<HTMLInputElement>(null)
   const [shared, setShared] = useState<{ id: ExampleId; copied: boolean } | null>(null)
   const shareUrl = (id: ExampleId) => {
-    const url = exampleLink(new URL(location.pathname, location.origin), id)
+    const base = import.meta.env.MODE === 'desktop' ? new URL(import.meta.env.VITE_PUBLIC_EDITOR_URL) : new URL(location.pathname, location.origin)
+    const url = exampleLink(base, id)
     url.searchParams.set('lang', lang)
     return url.href
   }

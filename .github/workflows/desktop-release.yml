@@ -1,0 +1,66 @@
+name: Draft Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      DESKTOP_RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: rustup toolchain install stable --profile minimal
+      - run: npm ci
+      - name: Verify the release version
+        run: |
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          if ($env:DESKTOP_RELEASE_TAG -ne "v$version") { throw "The release tag must match package.json." }
+      - name: Build and sign the Windows installer
+        run: npm run desktop -- build --ci
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Attach the installer and update manifest to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:DESKTOP_RELEASE_TAG
+          $installer = Get-Item -LiteralPath "src-tauri/target/release/bundle/nsis/ReadmeZoom_$($tag.Substring(1))_x64-setup.exe"
+          $signature = Get-Item -LiteralPath "$($installer.FullName).sig"
+          $manifest = Join-Path $installer.DirectoryName 'latest.json'
+          @{
+            version = $tag.Substring(1)
+            platforms = @{
+              'windows-x86_64' = @{
+                url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$tag/$($installer.Name)"
+                signature = (Get-Content -Raw -LiteralPath $signature.FullName).Trim()
+              }
+            }
+          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifest -Encoding utf8NoBOM
+          $assets = @($installer.FullName, $signature.FullName, $manifest)
+          $releases = gh release list --limit 100 --json isDraft,tagName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $existing = $releases | ConvertFrom-Json | Where-Object { $_.tagName -eq $tag }
+          if ($existing.isDraft) {
+            gh release upload $tag @assets --clobber
+          } elseif ($existing) {
+            throw "This release is already public. Use a new version."
+          } else {
+            gh release create $tag @assets --verify-tag --draft --title "ReadmeZoom $tag" --generate-notes
+          }
+          exit $LASTEXITCODE
