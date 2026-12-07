@@ -2,25 +2,22 @@
 
 Turn up to four screenshots into an animated tour for your GitHub README. Mark the details you want to show, then export the tour and copy the Markdown.
 
-[Try this demo in the editor](https://suzhiboy.github.io/readmezoom/?example=almanac&lang=en) · [Watch the walkthrough](https://suzhiboy.github.io/readmezoom/launch/walkthrough-en.mp4) · [简体中文](docs/README.zh-CN.md)
+[Try the two-screen demo](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=en) · [Open the exported SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [Watch the editor walkthrough](https://suzhiboy.github.io/readmezoom/launch/walkthrough-en.mp4) · [简体中文](docs/README.zh-CN.md)
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme-demo.png">
-  <img src="./docs/assets/readme-demo.svg" alt="A tour of the Almanac example interface, highlighting the project overview, project cards, and sidebar.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./public/launch/two-screenshot-tour.png">
+  <img src="./public/launch/two-screenshot-tour.svg" alt="A tour zooms in on a project card, fades from the dashboard to the project detail, and highlights its progress and next task.">
 </picture>
 
-The editor opens with this example ready to edit. Press **Play** to preview it, or click **Replace image** to start with your screenshot. It runs in your browser without an account, uploads, tracking, or a mandatory watermark.
+The demo link opens this tour ready to edit. Press **Play** to preview it or choose **New tour** to start with your own screenshot. The editor runs in your browser without an account, uploads, tracking, or a mandatory watermark.
 
-## Try an example
+## Try another example
 
 - [Project dashboard](https://suzhiboy.github.io/readmezoom/) shows a tour of a wide web app.
 - [Terminal command](https://suzhiboy.github.io/readmezoom/?example=terminal) takes readers through a command, its results, and the saved report.
 - [Mobile app](https://suzhiboy.github.io/readmezoom/?example=mobile) shows how to highlight details in a portrait screenshot.
-- [Two-screen walkthrough](https://suzhiboy.github.io/readmezoom/?example=walkthrough) starts on the dashboard and fades into a project. [View the exported SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg).
 
 Each opens in the editor with editable focus points. Use **Explore examples** to open or share any of them.
-
-In the two-screen example, choose **New tour** to start with your own screenshot and a fresh set of focus points.
 
 ## Make your own
 

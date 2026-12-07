@@ -2,25 +2,22 @@
 
 把最多四张截图做成 GitHub README 里的动画导览。标出想展示的细节，导出动画，再复制 Markdown。
 
-[在中文编辑器里试用此示例](https://suzhiboy.github.io/readmezoom/?example=almanac&lang=zh) · [观看实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4) · [English](../README.md)
+[试用双截图示例](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=zh) · [查看导出的 SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [观看编辑器实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4) · [English](../README.md)
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme-demo.png">
-  <img src="./assets/readme-demo.svg" alt="Almanac 示例界面导览，依次展示项目概览、项目卡片和侧栏。">
+  <source media="(prefers-reduced-motion: reduce)" srcset="../public/launch/two-screenshot-tour.png">
+  <img src="../public/launch/two-screenshot-tour.svg" alt="导览先在项目看板上放大一张卡片，再淡入项目详情，展示进度和下一项任务。">
 </picture>
 
-打开编辑器后，可以直接点「播放」预览，也可以点「更换图片」开始编辑自己的截图。图片处理在浏览器本地完成，无需账号或上传，导出文件也没有强制水印。
+试用链接会直接打开这段可编辑的导览。点「播放」预览，或点「新建导览」从自己的截图开始。图片处理在浏览器本地完成，无需账号或上传，导出文件也没有强制水印。
 
-## 试用示例
+## 更多示例
 
 - [项目看板](https://suzhiboy.github.io/readmezoom/?lang=zh)展示横屏网页应用。
 - [终端命令](https://suzhiboy.github.io/readmezoom/?example=terminal&lang=zh)依次介绍命令、结果和报告。
 - [手机应用](https://suzhiboy.github.io/readmezoom/?example=mobile&lang=zh)演示如何导览竖屏截图。
-- [双截图导览](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=zh)从项目看板淡入项目详情。[查看导出的 SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg)。
 
 每个示例都有可以编辑的焦点。在编辑器里点「查看示例」即可切换或复制链接。
-
-在双截图示例里点「新建导览」，可从自己的截图开始，重新添加焦点。
 
 ## 使用方法
 

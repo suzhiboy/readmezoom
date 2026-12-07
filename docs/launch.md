@@ -7,7 +7,7 @@
 - [Share image](https://suzhiboy.github.io/readmezoom/share-card.png), [repository](https://github.com/suzhiboy/readmezoom), and [export measurements](benchmark.md)
 - [Terminal example](https://suzhiboy.github.io/readmezoom/?example=terminal&lang=en) and [竖屏示例](https://suzhiboy.github.io/readmezoom/?example=mobile&lang=zh)
 - [MP4 tour exported by the editor](https://suzhiboy.github.io/readmezoom/launch/tour-example.mp4)
-- Editable two-screen walkthrough and its exports. [Open the editor](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=en) · [SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [GIF](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.gif)
+- Editable two-screen walkthrough and its exports. [Open the editor](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=en) · [SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [GIF](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.gif) · [Static PNG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.png)
 
 Both videos show the actual editor from screenshot paste through download and Markdown copy. The videos include short on-screen directions and have no audio. To regenerate them, start a production preview on port 4174, then run `node scripts/record-launch-media.mjs` with Chromium installed for Playwright and FFmpeg and FFprobe on PATH.
 
