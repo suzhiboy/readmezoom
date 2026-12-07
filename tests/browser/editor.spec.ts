@@ -209,6 +209,37 @@ test('the walkthrough actions fit a 320px viewport', async ({ page }) => {
   }
 })
 
+test('start a fresh tour from a shared walkthrough and preserve the original on import failure', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 820 })
+  await page.goto('/?example=walkthrough&lang=en')
+  await expect(page.locator('.scene-thumb')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Screenshot 2 · almanac-project.png' }).click()
+  await page.getByRole('button', { name: 'Dark', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Keep focus points' }).check()
+  const newTour = page.getByRole('button', { name: 'New tour', exact: true })
+  await expect(newTour).toBeEnabled({ timeout: 3000 })
+
+  async function chooseImage(name: string, buffer: Buffer) {
+    const pending = page.waitForEvent('filechooser')
+    await newTour.click()
+    await (await pending).setFiles({ name, mimeType: 'image/png', buffer })
+  }
+
+  await chooseImage('bad.png', Buffer.from('Not an image'))
+  await expect(page.getByRole('status').filter({ hasText: 'Choose a valid PNG' })).toBeVisible()
+  await expect(page.getByTitle('almanac-project.png')).toBeVisible()
+  await expect(page.locator('.scene-thumb')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Dark', exact: true })).toHaveAttribute('aria-pressed', 'true')
+
+  await chooseImage('my-new-tour.png', await readFile('docs/assets/readme-demo.png'))
+  await expect(page.getByTitle('my-new-tour.png')).toBeVisible()
+  await expect(page.locator('.scene-thumb')).toHaveCount(1)
+  await expect(page.locator('.point-list .point')).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: 'Keep focus points' })).not.toBeChecked()
+  await expect(page.getByRole('button', { name: 'Minimal', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/\/\?lang=en$/)
+})
+
 test('SVG animates as a document image, reduced motion is static, PNG and GIF decode', async ({ page }, testInfo) => {
   test.setTimeout(60_000)
   await openEditor(page)

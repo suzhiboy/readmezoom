@@ -57,6 +57,7 @@ export function App() {
   const shownShot = multiPreview ? tourFrameAt(tour, time).index : selectedShot
   const shownSource = shots[shownShot]?.source ?? null
   const fileInput = useRef<HTMLInputElement>(null)
+  const imagePickMode = useRef<'replace' | 'new'>('replace')
   const addInput = useRef<HTMLInputElement>(null)
   const projectInput = useRef<HTMLInputElement>(null)
   const guide = useRef<HTMLDialogElement>(null)
@@ -78,7 +79,7 @@ export function App() {
     seek(0)
   }, [seek])
 
-  const loadScreenshot = useCallback(async (input: File | ExampleId) => {
+  const loadScreenshot = useCallback(async (input: File | ExampleId, mode: 'replace' | 'new' = 'replace') => {
     const id = ++loadSequence.current
     const example = typeof input === 'string' ? examples[input] : null
     setLoading(true)
@@ -98,10 +99,19 @@ export function App() {
       } else {
         const next = await screenshotFrom(input, input.name || 'screenshot.png')
         if (id !== loadSequence.current) return
-        setShots(current => current.length
-          ? current.map((shot, index) => index === selectedShot ? { source: next, points: keep ? shot.points : [] } : shot)
-          : [{ source: next, points: keep ? pendingPoints : [] }])
-        if (!keep) setSelected(-1)
+        if (mode === 'new') {
+          setShots([{ source: next, points: [] }])
+          setTheme('minimal')
+          setSelectedShot(0)
+          setPendingPoints([])
+          setKeep(false)
+          setSelected(-1)
+        } else {
+          setShots(current => current.length
+            ? current.map((shot, index) => index === selectedShot ? { source: next, points: keep ? shot.points : [] } : shot)
+            : [{ source: next, points: keep ? pendingPoints : [] }])
+          if (!keep) setSelected(-1)
+        }
       }
       history.replaceState(null, '', exampleLink(new URL(location.href), typeof input === 'string' ? input : null))
       editMode()
@@ -295,7 +305,11 @@ export function App() {
     editMode()
   }
   const fileDrag = (event: DragEvent) => event.dataTransfer.types.includes('Files')
-  const openImage = () => fileInput.current?.click()
+  const pickImage = (mode: 'replace' | 'new') => {
+    imagePickMode.current = mode
+    fileInput.current?.click()
+  }
+  const openImage = () => pickImage('replace')
   const ready = !!source && !loading
   return <div className="app" onDragEnter={event => {
     if (fileDrag(event) && !modalOpen()) {
@@ -339,6 +353,7 @@ export function App() {
         <div className="intro-actions">
           <button className="button subtle" onClick={() => { setPlaying(false); gallery.current?.showModal() }}><Sparkles size={16} />{words.examples}</button>
           <button className="button" disabled={multiPreview} onClick={openImage}><ImagePlus size={16} />{source ? words.replace : words.importImage}</button>
+          {shots.length > 1 && <button className="button" disabled={loading} onClick={() => pickImage('new')}>{words.newTour}</button>}
         </div>
       </div>
       <div className="workbench">
@@ -451,7 +466,9 @@ export function App() {
     <input ref={fileInput} type="file" hidden accept="image/png,image/jpeg,image/webp" aria-label={words.importImage} onChange={event => {
       const file = event.target.files?.[0]
       event.target.value = ''
-      if (file) void loadScreenshot(file)
+      const mode = imagePickMode.current
+      imagePickMode.current = 'replace'
+      if (file) void loadScreenshot(file, mode)
     }} />
     <input ref={addInput} type="file" hidden multiple accept="image/png,image/jpeg,image/webp" aria-label={words.addScene} onChange={event => {
       const files = Array.from(event.target.files ?? [])

@@ -20,6 +20,8 @@ The editor opens with this example ready to edit. Press **Play** to preview it, 
 
 Each opens in the editor with editable focus points. Use **Explore examples** to open or share any of them.
 
+In the two-screen example, choose **New tour** to start with your own screenshot and a fresh set of focus points.
+
 ## Make your own
 
 1. Paste, drop, or choose a PNG, JPEG, or WebP screenshot.
