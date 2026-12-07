@@ -13,8 +13,6 @@ body:
         - 已下载导览，还没试过添加到 README
         - 已下载导览，但在添加到 README 时遇到了问题
         - 已发布导览，并确认它在 README 中正常显示
-    validations:
-      required: true
   - type: dropdown
     id: duration
     attributes:

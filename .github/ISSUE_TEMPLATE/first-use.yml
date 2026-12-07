@@ -13,8 +13,6 @@ body:
         - I downloaded a tour but have not tried to add it to my README
         - I downloaded a tour but got stuck adding it to my README
         - I published the tour and verified it displays in my README
-    validations:
-      required: true
   - type: dropdown
     id: duration
     attributes:

@@ -41,7 +41,7 @@ Ask 3–5 maintainers who have never used ReadmeZoom to bring a screenshot from 
 
 [中文编辑器](https://suzhiboy.github.io/readmezoom/?lang=zh) · [首次试用反馈](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use-zh.yml)
 
-Record the furthest step reached, elapsed time to first download if known, and the first place each maintainer hesitated. Verify any shared public README by opening it and checking that it displays the tour before counting it. People who want their tour featured can use the [public showcase form](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml).
+Record the furthest step reached, elapsed time to first download if known, and the first place each maintainer hesitated. Leave the outcome unknown when the maintainer did not report it. Verify any shared public README by opening it and checking that it displays the tour before counting it. People who want their tour featured can use the [public showcase form](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml).
 
 ## What to record
 
