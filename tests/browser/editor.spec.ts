@@ -15,6 +15,63 @@ async function download(page: Page, button: string) {
   return { name: result.suggestedFilename(), bytes: await readFile((await result.path())!) }
 }
 
+test('suggest and apply focus points with the bundled OCR model', async ({ page }) => {
+  test.setTimeout(60_000)
+  const externalRequests: string[] = []
+  page.on('request', request => {
+    if (/^https?:/.test(request.url()) && new URL(request.url()).hostname !== '127.0.0.1') {
+      externalRequests.push(request.url())
+    }
+  })
+  await openEditor(page)
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1000
+    canvas.height = 680
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#fff'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.fillStyle = '#111'
+    context.font = 'bold 44px Arial'
+    context.fillText('Install dependencies', 60, 140)
+    context.fillText('Run the preview', 60, 340)
+    context.fillText('Open the README', 60, 540)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]:not([multiple])').setInputFiles({
+    name: 'ocr-workflow.png', mimeType: 'image/png', buffer: Buffer.from(image, 'base64'),
+  })
+  await expect(page.getByTitle('ocr-workflow.png')).toBeVisible()
+  await page.getByRole('button', { name: 'Suggest focus points', exact: true }).click({ timeout: 5000 })
+  const first = page.getByRole('checkbox', { name: 'Install dependencies' })
+  await expect(first).toBeChecked({ timeout: 40_000 })
+  await expect(page.getByRole('checkbox', { name: 'Run the preview' })).toBeChecked()
+  await expect(page.locator('.pin')).toHaveCount(0)
+  await page.getByRole('checkbox', { name: 'Open the README' }).uncheck()
+  await page.getByRole('button', { name: 'Add selected focus points' }).click()
+  await expect(page.locator('.pin')).toHaveCount(2)
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue('Install dependencies')
+  await page.getByLabel('Caption', { exact: true }).fill('Install the project')
+  const saved = await download(page, 'Save project settings')
+  const { points } = JSON.parse(saved.bytes.toString())
+  expect(points[0].label).toBe('Install the project')
+  expect(points[0].x).toBeGreaterThan(0.15)
+  expect(points[0].x).toBeLessThan(0.40)
+  expect(points[0].y).toBeLessThan(points[1].y)
+  expect(externalRequests).toEqual([])
+})
+
+test('keep manual editing available when the OCR model fails to load', async ({ page, context }) => {
+  await context.route('**/ocr/eng.traineddata.gz', route => route.fulfill({ status: 503, body: 'Unavailable' }))
+  await page.goto('/?example=ai&lang=en')
+  await expect(page.getByTitle('trail-terminal.png')).toBeVisible()
+  await page.getByRole('button', { name: 'Suggest focus points', exact: true }).click()
+  await expect(page.getByText('Text recognition could not run.', { exact: false })).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('.pin')).toHaveCount(0)
+  await page.locator('.source-frame').click({ position: { x: 100, y: 100 } })
+  await expect(page.locator('.pin')).toHaveCount(1)
+})
+
 test('edit, reorder, preview, and round-trip project settings', async ({ page }) => {
   await openEditor(page)
   const image = page.locator('.source-frame')

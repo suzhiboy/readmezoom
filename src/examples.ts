@@ -81,6 +81,17 @@ export const examples = {
       zh: { title: '双截图导览', hint: '从项目看板过渡到单个项目的详情。' },
     },
   },
+  ai: {
+    theme: 'dark',
+    shots: [{
+      asset: 'example-terminal.svg', name: 'trail-terminal.png', points: [],
+      captions: { en: [], zh: [] },
+    }],
+    text: {
+      en: { title: 'AI focus suggestions', hint: 'Generate editable zoom targets from a terminal screenshot.' },
+      zh: { title: 'AI 推荐焦点', hint: '从终端截图的文字生成可编辑的缩放焦点。' },
+    },
+  },
 } satisfies Record<string, Example>
 
 export type ExampleId = keyof typeof examples

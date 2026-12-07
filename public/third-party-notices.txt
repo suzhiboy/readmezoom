@@ -1,5 +1,14 @@
 Third-party components included in the ReadmeZoom website
 
+Tesseract.js 7.0.0 and Tesseract.js-core 7.0.0 (Apache-2.0) run OCR.
+https://github.com/naptha/tesseract.js/tree/v7.0.0
+https://github.com/naptha/tesseract.js-core
+The build includes their license texts in ocr/ alongside the worker and its notices.
+The eng and chi_sim LSTM language data comes from naptha/tessdata's integerized
+4.0.0_best_int models, distributed by its language packages at version 1.0.0.
+https://github.com/naptha/tessdata
+https://github.com/tesseract-ocr/tessdata_best (Apache-2.0)
+
 Mediabunny is used without source modifications for MP4 encoding and muxing.
 Corresponding source for the bundled version:
 https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.5.tgz

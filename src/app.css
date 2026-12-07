@@ -172,6 +172,13 @@
 .point-zoom { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .empty-list { margin: 0; color: var(--muted); background: #f3f6fb; padding: 12px; border-radius: 8px; font-size: 13px; }
 .point-form { border-top: 1px solid var(--line); margin-top: 13px; padding-top: 12px; }
+.focus-suggestions { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.focus-suggestions p, .suggest-status { color: var(--muted); font-size: 12px; line-height: 1.45; margin: 0 0 6px; }
+.suggest-status:empty { display: none; }
+.ocr-language { display: grid; gap: 4px; font-size: 12px; margin-bottom: 4px; }
+.ocr-language select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fafbfe; }
+.suggest-results { display: grid; gap: 6px; margin-top: 6px; }
+.suggest-results label { overflow-wrap: anywhere; }
 .point-form label, .export-fields label, .snippet { display: grid; gap: 5px; font-size: 12px; font-weight: 660; }
 input:not([type]), textarea {
   width: 100%; border: 1px solid var(--line); background: #fafbfe; border-radius: 7px;

@@ -19,11 +19,14 @@
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-updater": "2.14.1",
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "gifenc": "^1.0.3",
     "lucide-react": "^0.468.0",
     "mediabunny": "1.66.5",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",

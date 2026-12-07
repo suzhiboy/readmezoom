@@ -1,5 +1,7 @@
 # ReadmeZoom
 
+[试用 AI 推荐焦点](https://suzhiboy.github.io/readmezoom/?example=ai&lang=zh) · [参赛实现和测试](ai-openbuild.md)
+
 把最多四张截图做成 GitHub README 里的动画导览。标出想展示的细节，导出动画，再复制 Markdown。
 
 [试用双截图示例](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=zh) · [查看导出的 SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [观看编辑器实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4) · [English](../README.md)

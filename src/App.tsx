@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { ExportDialog } from './ExportDialog.tsx'
 import { ExamplesDialog } from './ExamplesDialog.tsx'
+import { FocusSuggestions } from './FocusSuggestions.tsx'
 import { exampleFromUrl, exampleLink, exampleShots, examples } from './examples.ts'
 import type { ExampleId } from './examples.ts'
 import { languageFromUrl, messages } from './i18n.ts'
@@ -433,6 +434,12 @@ export function App() {
                   <span className="point-zoom">{focus.zoom.toFixed(1)}×</span>
                 </button>)}
               </div>}
+            {ready && source && !preview && <FocusSuggestions source={source} points={points} lang={lang} words={words}
+              onApply={suggestions => {
+                updatePoints([...points, ...suggestions])
+                setSelected(points.length)
+                setStatus('')
+              }} />}
             {!multiPreview && point && <div className="point-form">
               <label>{words.caption}
                 <input value={point.label} maxLength={60} onChange={event => changePoint({ label: event.target.value })} placeholder={words.labelPlaceholder} />
