@@ -40,19 +40,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:DESKTOP_RELEASE_TAG
-          $installer = Get-Item -LiteralPath "src-tauri/target/release/bundle/nsis/ReadmeZoom_$($tag.Substring(1))_x64-setup.exe"
-          $signature = Get-Item -LiteralPath "$($installer.FullName).sig"
-          $manifest = Join-Path $installer.DirectoryName 'latest.json'
-          @{
-            version = $tag.Substring(1)
-            platforms = @{
-              'windows-x86_64' = @{
-                url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$tag/$($installer.Name)"
-                signature = (Get-Content -Raw -LiteralPath $signature.FullName).Trim()
-              }
-            }
-          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifest -Encoding utf8NoBOM
-          $assets = @($installer.FullName, $signature.FullName, $manifest)
+          $assets = @(./scripts/prepare-windows-release.ps1 -Tag $tag -RepositoryUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY")
           $releases = gh release list --limit 100 --json isDraft,tagName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $existing = $releases | ConvertFrom-Json | Where-Object { $_.tagName -eq $tag }
