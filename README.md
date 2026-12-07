@@ -11,6 +11,8 @@ Turn up to four screenshots into an animated tour for your GitHub README. Mark t
 
 The demo link opens this tour ready to edit. Press **Play** to preview it or choose **New tour** to start with your own screenshot. The editor runs in your browser without an account, uploads, tracking, or a mandatory watermark.
 
+You can also paste or drop your screenshots directly onto an unedited example to start a new tour. Use **Replace image** or **Add screenshots** to keep working on the example itself.
+
 ReadmeZoom also has a Windows x64 desktop build. It opens the editor in its own window and can import, edit, save, and export tours offline. Use the refresh icon to check for updates and install an available version from the app. [Windows downloads](https://github.com/suzhiboy/readmezoom/releases) · [Desktop build instructions](docs/desktop.md)
 
 ## Try another example

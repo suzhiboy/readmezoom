@@ -64,6 +64,7 @@ export function App() {
   const guide = useRef<HTMLDialogElement>(null)
   const gallery = useRef<HTMLDialogElement>(null)
   const loadSequence = useRef(0)
+  const openedExample = useRef<{ shots: Shot<Screenshot>[]; theme: Theme } | null>(null)
   const dragDepth = useRef(0)
   const timeRef = useRef(0)
   const mounted = useRef(false)
@@ -80,6 +81,15 @@ export function App() {
     seek(0)
   }, [seek])
 
+  const replaceTour = useCallback((next: Shot<Screenshot>[], nextTheme: Theme) => {
+    setShots(next)
+    setTheme(nextTheme)
+    setSelectedShot(0)
+    setPendingPoints([])
+    setKeep(false)
+    setSelected(next[0].points.length ? 0 : -1)
+  }, [])
+
   const loadScreenshot = useCallback(async (input: File | ExampleId, mode: 'replace' | 'new' = 'replace') => {
     const id = ++loadSequence.current
     const example = typeof input === 'string' ? examples[input] : null
@@ -91,22 +101,14 @@ export function App() {
           source: await screenshotFrom(`${assetBase}${asset}`, name), points,
         })))
         if (id !== loadSequence.current) return
-        setShots(next)
-        setTheme(examples[input].theme)
-        setSelectedShot(0)
-        setPendingPoints([])
-        setKeep(false)
-        setSelected(0)
+        const exampleTheme = examples[input].theme
+        openedExample.current = { shots: next, theme: exampleTheme }
+        replaceTour(next, exampleTheme)
       } else {
         const next = await screenshotFrom(input, input.name || 'screenshot.png')
         if (id !== loadSequence.current) return
         if (mode === 'new') {
-          setShots([{ source: next, points: [] }])
-          setTheme('minimal')
-          setSelectedShot(0)
-          setPendingPoints([])
-          setKeep(false)
-          setSelected(-1)
+          replaceTour([{ source: next, points: [] }], 'minimal')
         } else {
           setShots(current => current.length
             ? current.map((shot, index) => index === selectedShot ? { source: next, points: keep ? shot.points : [] } : shot)
@@ -121,10 +123,10 @@ export function App() {
     } finally {
       if (id === loadSequence.current) setLoading(false)
     }
-  }, [keep, editMode, lang, words, pendingPoints, selectedShot])
+  }, [keep, editMode, lang, words, pendingPoints, replaceTour, selectedShot])
 
-  const appendScreenshots = useCallback(async (files: File[]) => {
-    if (shots.length + files.length > maxShots) {
+  const importScreenshots = useCallback(async (files: File[], mode: 'append' | 'new' = 'append') => {
+    if ((mode === 'append' ? shots.length : 0) + files.length > maxShots) {
       setStatus(words.tooManyShots)
       return
     }
@@ -132,11 +134,16 @@ export function App() {
     setLoading(true)
     setStatus('')
     try {
-      const next = await Promise.all(files.map(file => screenshotFrom(file, file.name || 'screenshot.png')))
+      const next = await Promise.all(files.map(async file => ({
+        source: await screenshotFrom(file, file.name || 'screenshot.png'), points: [],
+      })))
       if (id !== loadSequence.current) return
-      setShots(current => [...current, ...next.map(source => ({ source, points: [] }))])
-      setSelectedShot(shots.length)
-      setSelected(-1)
+      if (mode === 'new') replaceTour(next, 'minimal')
+      else {
+        setShots(current => [...current, ...next])
+        setSelectedShot(shots.length)
+        setSelected(-1)
+      }
       history.replaceState(null, '', exampleLink(new URL(location.href), null))
       editMode()
     } catch {
@@ -144,7 +151,16 @@ export function App() {
     } finally {
       if (id === loadSequence.current) setLoading(false)
     }
-  }, [shots.length, editMode, words])
+  }, [shots.length, editMode, replaceTour, words])
+
+  const importFromCanvas = useCallback((files: File[]) => {
+    const example = openedExample.current
+    if (example?.shots === shots && example.theme === theme && !keep) {
+      void importScreenshots(files, 'new')
+    } else if (files.length > 1) void importScreenshots(files)
+    else if (multiPreview) setStatus(words.editSceneFirst)
+    else void loadScreenshot(files[0])
+  }, [shots, theme, keep, importScreenshots, loadScreenshot, multiPreview, words.editSceneFirst])
 
   useEffect(() => {
     if (!mounted.current) {
@@ -176,13 +192,11 @@ export function App() {
       const files = Array.from(event.clipboardData?.files ?? [])
       if (!files.length) return
       event.preventDefault()
-      if (files.length > 1) void appendScreenshots(files)
-      else if (multiPreview) setStatus(words.editSceneFirst)
-      else void loadScreenshot(files[0])
+      importFromCanvas(files)
     }
     window.addEventListener('paste', paste)
     return () => window.removeEventListener('paste', paste)
-  }, [appendScreenshots, loadScreenshot, exportOpen, multiPreview, words.editSceneFirst])
+  }, [exportOpen, importFromCanvas])
 
   useEffect(() => {
     if (!playing) return
@@ -334,9 +348,7 @@ export function App() {
     setDragging(false)
     const files = Array.from(event.dataTransfer.files)
     if (modalOpen() || !files.length) return
-    if (files.length > 1) void appendScreenshots(files)
-    else if (multiPreview) setStatus(words.editSceneFirst)
-    else void loadScreenshot(files[0])
+    importFromCanvas(files)
   }}>
     <header className="top-bar">
       <a href="./" className="brand"><img src={`${assetBase}mark.svg`} alt="" width="34" height="34" />ReadmeZoom</a>
@@ -475,7 +487,7 @@ export function App() {
     <input ref={addInput} type="file" hidden multiple accept="image/png,image/jpeg,image/webp" aria-label={words.addScene} onChange={event => {
       const files = Array.from(event.target.files ?? [])
       event.target.value = ''
-      if (files.length) void appendScreenshots(files)
+      if (files.length) void importScreenshots(files)
     }} />
     <input ref={projectInput} type="file" hidden accept=".json,application/json" aria-label={words.load} onChange={event => {
       const file = event.target.files?.[0]
