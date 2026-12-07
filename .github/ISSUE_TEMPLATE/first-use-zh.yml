@@ -10,8 +10,9 @@ body:
         - 无法打开截图
         - 已打开截图，但无法添加焦点或预览
         - 已做出导览，但无法下载
-        - 已下载导览，但无法在 README 中显示
-        - 成功下载或发布了导览
+        - 已下载导览，还没试过添加到 README
+        - 已下载导览，但在添加到 README 时遇到了问题
+        - 已发布导览，并确认它在 README 中正常显示
     validations:
       required: true
   - type: dropdown
@@ -29,3 +30,8 @@ body:
     attributes:
       label: 哪一步最费力？
       description: 可以写下你用的浏览器和遇到困难的步骤。请只附上可以公开分享的截图。
+  - type: input
+    id: readme
+    attributes:
+      label: 公开 README 链接（选填）
+      description: 如果你在公开仓库发布了导览，可以贴出显示导览的章节链接。

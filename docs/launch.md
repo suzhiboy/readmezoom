@@ -31,7 +31,17 @@ Show HN asks that people post work they personally contributed to and can discus
 
 ## First-use check
 
-Ask a developer who has never tried ReadmeZoom to start with a PNG or JPEG ready to paste. Give them the editor link and ask them to make a tour with three focal points, then download it and copy the Markdown. Time from opening the editor through download. Note the first place they hesitated and whether their README shows the exported animation. The export dialog links to the first-use form after a download or an export error. The direct link is useful if they get stuck before reaching Export. [First-use feedback](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml) · [Public showcase form](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml)
+Ask 3–5 maintainers who have never used ReadmeZoom to bring a screenshot from a project they maintain. Share the editor and feedback links. Give them the task below and let them explore before offering help. The export dialog links to the first-use form after a download or an export error. Share the direct form link up front so people can report earlier problems.
+
+> Use a screenshot from your project to make a tour that highlights three details. With the screenshot ready, start the timer when you open the editor and stop it when your first export downloads. Try adding the export to your GitHub README and check that it displays. Tell us what took the most effort, even if you stopped before downloading. If you published the tour publicly, you can include the README link.
+
+[English editor](https://suzhiboy.github.io/readmezoom/?lang=en) · [First-use feedback](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml)
+
+> 用自己项目的一张截图做个导览，标出三个想展示的细节。准备好截图后，从打开编辑器开始计时，到第一次下载导出文件为止。试着把导览放进 GitHub README，看看能不能正常显示。告诉我们哪一步最费力，即使没能完成下载也欢迎反馈。如果已经公开发布导览，可以附上 README 链接。
+
+[中文编辑器](https://suzhiboy.github.io/readmezoom/?lang=zh) · [首次试用反馈](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use-zh.yml)
+
+Record the furthest step reached, elapsed time to first download if known, and the first place each maintainer hesitated. Verify any shared public README by opening it and checking that it displays the tour before counting it. People who want their tour featured can use the [public showcase form](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml).
 
 ## What to record
 

@@ -10,8 +10,9 @@ body:
         - I could not open my screenshot
         - I opened a screenshot but could not add or preview focus points
         - I made a tour but could not download it
-        - I downloaded a tour but could not show it in my README
-        - I published or downloaded the tour successfully
+        - I downloaded a tour but have not tried to add it to my README
+        - I downloaded a tour but got stuck adding it to my README
+        - I published the tour and verified it displays in my README
     validations:
       required: true
   - type: dropdown
@@ -29,3 +30,8 @@ body:
     attributes:
       label: What took the most effort?
       description: Include your browser and the step that slowed you down. Only attach images you can share publicly.
+  - type: input
+    id: readme
+    attributes:
+      label: Public README link (optional)
+      description: If you published the tour in a public repository, link to the section that shows it.
