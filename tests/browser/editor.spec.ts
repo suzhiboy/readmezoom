@@ -380,6 +380,17 @@ test('offer first-use feedback after an export finishes or fails', async ({ page
   await expect(feedback).toHaveAttribute('href', feedbackUrl)
 })
 
+test('open the Chinese feedback form from the Chinese editor', async ({ page }) => {
+  await page.goto('/?lang=zh')
+  await expect(page.locator('.source-frame > img')).toBeVisible()
+  const repo = page.getByRole('link', { name: 'GitHub', exact: true })
+  test.skip(await repo.count() === 0, 'Requires the repository URL in the production build')
+  const feedbackUrl = new URL('issues/new?template=first-use-zh.yml', `${await repo.getAttribute('href')}/`).href
+  await page.getByRole('button', { name: '导出', exact: true }).click()
+  await download(page, '下载')
+  await expect(page.getByRole('link', { name: '反馈导出体验', exact: true })).toHaveAttribute('href', feedbackUrl, { timeout: 3000 })
+})
+
 test('paste a screenshot, reject malformed input, and operate with a keyboard on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 })
   await openEditor(page)

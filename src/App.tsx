@@ -484,7 +484,7 @@ export function App() {
       <span>{status}</span><button className="icon-btn" aria-label={words.close} onClick={() => setStatus('')}><X size={14} /></button>
     </>}</div>
     {dragging && <div className="drag-overlay"><ImagePlus size={34} /><strong>{words.drop}</strong></div>}
-    {exportOpen && source && <ExportDialog shots={shots} theme={theme} words={words} onClose={() => setExportOpen(false)} />}
+    {exportOpen && source && <ExportDialog shots={shots} theme={theme} lang={lang} words={words} onClose={() => setExportOpen(false)} />}
     <ExamplesDialog lang={lang} dialog={gallery} onChoose={id => void loadScreenshot(id)} />
     <dialog ref={guide} className="dialog guide" aria-labelledby="guide-title">
       <div className="dialog-heading"><h2 id="guide-title">{words.guide}</h2>

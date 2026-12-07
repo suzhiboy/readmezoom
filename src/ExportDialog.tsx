@@ -4,7 +4,7 @@ import { exportFilename, exportImage, toMarkdown } from './export.ts'
 import type { Format } from './export.ts'
 import { downloadFile } from './input.ts'
 import type { Screenshot } from './input.ts'
-import type { messages } from './i18n.ts'
+import type { Language, messages } from './i18n.ts'
 import type { Theme } from './scene.ts'
 import type { Shot } from './tour.ts'
 
@@ -14,8 +14,8 @@ const siteUrl = import.meta.env.VITE_PUBLIC_EDITOR_URL ||
   (location.hostname.endsWith('.github.io') ? new URL('./', location.href).href : undefined)
 const repository = import.meta.env.VITE_REPOSITORY_URL
 
-export function ExportDialog({ shots, theme, words, onClose }: {
-  shots: Shot<Screenshot>[]; theme: Theme; words: Copy; onClose: () => void
+export function ExportDialog({ shots, theme, lang, words, onClose }: {
+  shots: Shot<Screenshot>[]; theme: Theme; lang: Language; words: Copy; onClose: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const job = useRef<AbortController | null>(null)
@@ -34,6 +34,7 @@ export function ExportDialog({ shots, theme, words, onClose }: {
   const staticFile = exportFilename(name, 'png')
   const canUseFallback = format === 'svg' || format === 'gif'
   const useFallback = staticFallback && canUseFallback
+  const feedbackTemplate = lang === 'zh' ? 'first-use-zh.yml' : 'first-use.yml'
   const markdown = toMarkdown(file, alt.trim() || (format === 'mp4' ? words.videoLinkDefault : words.imageAltDefault), {
     assetFolder, creditUrl: credit ? siteUrl : undefined, staticFile: useFallback ? staticFile : undefined,
   })
@@ -120,7 +121,7 @@ export function ExportDialog({ shots, theme, words, onClose }: {
         onClick={() => download()}><Download size={16} />{words.download}</button>
     </div>
     {repository && hasExportResult && progress === null &&
-      <a className="dialog-link" href={`${repository.replace(/\/+$/, '')}/issues/new?template=first-use.yml`} target="_blank" rel="noopener">
+      <a className="dialog-link" href={`${repository.replace(/\/+$/, '')}/issues/new?template=${feedbackTemplate}`} target="_blank" rel="noopener">
         {words.exportFeedback}<ArrowUpRight size={14} />
       </a>}
   </dialog>

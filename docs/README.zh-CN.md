@@ -44,6 +44,6 @@ npm ci
 npm run dev
 ```
 
-欢迎在[案例收集](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml)分享你制作的公开 README 导览。也可以提交[首次试用反馈](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use.yml)，告诉我们导出用了多久，或卡在了哪一步。
+欢迎在[案例收集](https://github.com/suzhiboy/readmezoom/issues/new?template=showcase.yml)分享你制作的公开 README 导览。也可以提交[首次试用反馈](https://github.com/suzhiboy/readmezoom/issues/new?template=first-use-zh.yml)，告诉我们导出用了多久，或卡在了哪一步。
 
 [MIT 许可证](../LICENSE) · [依赖许可证](../public/third-party-notices.txt)
