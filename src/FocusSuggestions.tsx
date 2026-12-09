@@ -12,7 +12,7 @@ import type { Focus } from './scene.ts'
 
 type Analysis = {
   source: Screenshot
-  result: 'working' | 'failed' | RecognizedLine[]
+  result: 'loading' | 'recognizing' | 'failed' | 'timeout' | RecognizedLine[]
 }
 
 export function FocusSuggestions({ source, points, lang, words, onApply }: {
@@ -23,7 +23,8 @@ export function FocusSuggestions({ source, points, lang, words, onApply }: {
   const [excluded, setExcluded] = useState<string[]>([])
   const request = useRef<AbortController | null>(null)
   const result = analysis?.source === source ? analysis.result : undefined
-  const busy = result === 'working'
+  const busy = result === 'loading' || result === 'recognizing'
+  const retry = result === 'failed' || result === 'timeout'
   const available = maxPoints - points.length
   const suggestions = Array.isArray(result) ? suggestFocusPoints(result, source, points, Math.min(3, available)) : []
   const chosen = suggestions.filter(point => !excluded.includes(point.label))
@@ -34,15 +35,24 @@ export function FocusSuggestions({ source, points, lang, words, onApply }: {
     const controller = new AbortController()
     request.current = controller
     setExcluded([])
-    setAnalysis({ source, result: 'working' })
+    setAnalysis({ source, result: 'loading' })
     try {
-      const lines = await recognizeScreenshot(source, language, controller.signal)
+      const lines = await recognizeScreenshot(source, language, controller.signal, () => {
+        if (!controller.signal.aborted) setAnalysis({ source, result: 'recognizing' })
+      })
       if (!controller.signal.aborted) setAnalysis({ source, result: lines })
-    } catch {
-      if (!controller.signal.aborted) setAnalysis({ source, result: 'failed' })
+    } catch (error) {
+      if (!controller.signal.aborted) setAnalysis({
+        source, result: error instanceof DOMException && error.name === 'TimeoutError' ? 'timeout' : 'failed',
+      })
     } finally {
       if (request.current === controller) request.current = null
     }
+  }
+
+  const cancel = () => {
+    request.current?.abort()
+    setAnalysis(undefined)
   }
 
   return <div className="focus-suggestions">
@@ -56,11 +66,13 @@ export function FocusSuggestions({ source, points, lang, words, onApply }: {
         <option value="eng+chi_sim">简体中文 + English</option>
       </select>
     </label>
-    <button type="button" className="button subtle" disabled={busy || !available} onClick={() => void analyze()}>
-      <Sparkles size={15} aria-hidden="true" />{words.suggestPoints}
-    </button>
+    {busy ? <button type="button" className="button subtle" onClick={cancel}>{words.suggestCancel}</button> :
+      <button type="button" className="button subtle" disabled={!available} onClick={() => void analyze()}>
+        <Sparkles size={15} aria-hidden="true" />{retry ? words.suggestRetry : words.suggestPoints}
+      </button>}
     <div role="status" className="suggest-status">
-      {busy ? words.suggestWorking : result === 'failed' ? words.suggestFailed :
+      {result === 'loading' ? words.suggestLoading : result === 'recognizing' ? words.suggestWorking :
+        result === 'timeout' ? words.suggestTimeout : result === 'failed' ? words.suggestFailed :
         Array.isArray(result) && !suggestions.length ? words.suggestEmpty : ''}
     </div>
     {suggestions.length > 0 && <div className="suggest-results">

@@ -66,7 +66,7 @@ test('suggest and apply focus points with the bundled OCR model', async ({ page 
 })
 
 test('keep manual editing available when the OCR model fails to load', async ({ page, context }) => {
-  await context.route('**/ocr/eng.traineddata.gz', route => route.fulfill({ status: 503, body: 'Unavailable' }))
+  await context.route('**/ocr/eng.traineddata.gz', route => route.abort('internetdisconnected'))
   await page.goto('/?example=ai&lang=en')
   await expect(page.getByTitle('trail-terminal.png')).toBeVisible()
   await page.getByRole('button', { name: 'Suggest focus points', exact: true }).click()
@@ -74,6 +74,51 @@ test('keep manual editing available when the OCR model fails to load', async ({ 
   await expect(page.locator('.pin')).toHaveCount(0)
   await page.locator('.source-frame').click({ position: { x: 100, y: 100 } })
   await expect(page.locator('.pin')).toHaveCount(1)
+})
+
+test('cancel a slow model load and retry on the same screenshot', async ({ page, context }) => {
+  let releaseModel!: () => void
+  const waitForModel = new Promise<void>(resolve => { releaseModel = resolve })
+  await context.route('**/ocr/eng.traineddata.gz', async route => {
+    await waitForModel
+    await route.continue().catch(() => {})
+  })
+  try {
+    await page.goto('/?example=ai&lang=en')
+    const suggest = page.getByRole('button', { name: 'Suggest focus points', exact: true })
+    await suggest.click()
+    await expect(page.getByText('Loading OCR model…', { exact: true })).toBeVisible({ timeout: 2500 })
+    await page.getByRole('button', { name: 'Cancel recognition' }).click()
+    await expect(suggest).toBeEnabled()
+    await expect(page.locator('.pin')).toHaveCount(0)
+    releaseModel()
+    await suggest.click()
+    await expect(page.getByRole('button', { name: 'Add selected focus points' })).toBeVisible({ timeout: 12_000 })
+  } finally {
+    releaseModel()
+  }
+})
+
+test('time out a stalled model request and allow manual editing', async ({ page, context }) => {
+  await page.clock.install()
+  let releaseModel!: () => void
+  const waitForModel = new Promise<void>(resolve => { releaseModel = resolve })
+  await context.route('**/ocr/eng.traineddata.gz', async route => {
+    await waitForModel
+    await route.abort('failed').catch(() => {})
+  })
+  try {
+    await page.goto('/?example=ai&lang=en')
+    await page.getByRole('button', { name: 'Suggest focus points', exact: true }).click()
+    await expect(page.getByText('Loading OCR model…', { exact: true })).toBeVisible({ timeout: 2500 })
+    await page.clock.fastForward(31_000)
+    await expect(page.getByText('Recognition timed out.', { exact: false })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Retry recognition' })).toBeEnabled()
+    await page.locator('.source-frame').click({ position: { x: 100, y: 100 } })
+    await expect(page.locator('.pin')).toHaveCount(1)
+  } finally {
+    releaseModel()
+  }
 })
 
 test('edit, reorder, preview, and round-trip project settings', async ({ page }) => {

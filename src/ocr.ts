@@ -2,30 +2,42 @@ import type { Screenshot } from './input.ts'
 import type { RecognizedLine } from './focus-suggestions.ts'
 
 export type OcrLanguage = 'eng' | 'eng+chi_sim'
+export type OcrJob = { image: string; language: OcrLanguage; assets: string }
+export type OcrReply = { type: 'recognizing' } | { type: 'result'; lines: RecognizedLine[] } | { type: 'error' }
 
-export async function recognizeScreenshot(source: Screenshot, language: OcrLanguage, signal: AbortSignal): Promise<RecognizedLine[]> {
-  const { createWorker, OEM, PSM } = await import('tesseract.js')
-  signal.throwIfAborted()
-  const assets = new URL('./ocr/', document.baseURI)
-  let reportWorkerError: (reason: unknown) => void = () => {}
-  const workerError = new Promise<never>((_, reject) => { reportWorkerError = reject })
-  const startingWorker = createWorker(language.split('+'), OEM.LSTM_ONLY, {
-    workerPath: new URL('worker.min.js', assets).href,
-    corePath: assets.href,
-    langPath: assets.href.replace(/\/$/, ''),
-    workerBlobURL: false,
-    cacheMethod: 'none',
-    errorHandler: reportWorkerError,
+const phaseTimeout = 30_000
+
+export function recognizeScreenshot(
+  source: Screenshot, language: OcrLanguage, signal: AbortSignal, onRecognizing: () => void,
+): Promise<RecognizedLine[]> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted()
+    // The outer worker owns Tesseract's worker even while createWorker is pending.
+    const worker = new Worker(new URL('./ocr.worker.ts', import.meta.url), { type: 'module' })
+    const stop = () => {
+      clearTimeout(deadline)
+      signal.removeEventListener('abort', abort)
+      worker.terminate()
+    }
+    const fail = (reason: unknown) => { stop(); reject(reason) }
+    const abort = () => fail(signal.reason)
+    const timeout = () => fail(new DOMException('OCR phase timed out', 'TimeoutError'))
+    let deadline = setTimeout(timeout, phaseTimeout)
+    signal.addEventListener('abort', abort, { once: true })
+
+    worker.onmessage = ({ data }: MessageEvent<OcrReply>) => {
+      if (data.type === 'recognizing') {
+        clearTimeout(deadline)
+        deadline = setTimeout(timeout, phaseTimeout)
+        onRecognizing()
+      } else if (data.type === 'result') {
+        stop()
+        resolve(data.lines)
+      } else fail(new Error('OCR worker failed'))
+    }
+    worker.onerror = () => fail(new Error('OCR worker failed'))
+    worker.onmessageerror = () => fail(new Error('Unreadable OCR result'))
+    const job: OcrJob = { image: source.url, language, assets: new URL('./ocr/', document.baseURI).href }
+    worker.postMessage(job)
   })
-  // Model-loading errors can reach the error handler before worker creation settles.
-  const worker = await Promise.race([startingWorker, workerError])
-  try {
-    signal.throwIfAborted()
-    await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT })
-    const { data } = await worker.recognize(source.url, {}, { text: false, blocks: true })
-    signal.throwIfAborted()
-    return (data.blocks ?? []).flatMap(block => block.paragraphs.flatMap(paragraph => paragraph.lines))
-  } finally {
-    await worker.terminate()
-  }
 }
