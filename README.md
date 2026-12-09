@@ -1,21 +1,21 @@
 # ReadmeZoom
 
-Turn up to four screenshots into an animated tour for your GitHub README. Mark the details you want to show, then export the tour and copy the Markdown.
+Turn up to four screenshots into an animated tour for your GitHub README. Edit and export locally in your browser or in the offline Windows app.
 
-[Try the two-screen demo](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=en) · [Open the exported SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [Watch the editor walkthrough](https://suzhiboy.github.io/readmezoom/launch/walkthrough-en.mp4) · [简体中文](docs/README.zh-CN.md)
+[Try the online demo](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=en) · [Download Windows (x64)](https://github.com/suzhiboy/readmezoom/releases/latest) · [Try AI focus suggestions](https://suzhiboy.github.io/readmezoom/?example=ai&lang=en) · [简体中文](docs/README.zh-CN.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./public/launch/two-screenshot-tour.png">
   <img src="./public/launch/two-screenshot-tour.svg" alt="A tour zooms in on a project card, fades from the dashboard to the project detail, and highlights its progress and next task.">
 </picture>
 
-The demo link opens this tour ready to edit. Press **Play** to preview it or choose **New tour** to start with your own screenshot. The editor runs in your browser without an account, uploads, tracking, or a mandatory watermark.
+The online demo opens this tour ready to edit. Press **Play** to preview it or choose **New tour** to start with your own screenshot. [Open the exported SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [Watch the editor walkthrough](https://suzhiboy.github.io/readmezoom/launch/walkthrough-en.mp4)
 
-Start with a blank screenshot tour and select **Suggest focus points** to turn visible text into editable zoom targets. A bundled OCR model runs on your device. [Try the AI example](https://suzhiboy.github.io/readmezoom/?example=ai&lang=en) · [AI OpenBuild project notes](docs/ai-openbuild.md)
+The editor needs no account or uploads and exports without a mandatory watermark. In the online editor, choose **Suggest focus points** to turn visible text into editable zoom targets using a local OCR model. [AI OpenBuild project notes](docs/ai-openbuild.md)
 
 You can also paste or drop your screenshots directly onto an unedited example to start a new tour. Use **Replace image** or **Add screenshots** to keep working on the example itself.
 
-ReadmeZoom also has a Windows x64 desktop build. It opens the editor in its own window and can import, edit, save, and export tours offline. Use the refresh icon to check for updates and install an available version from the app. [Windows downloads](https://github.com/suzhiboy/readmezoom/releases) · [Desktop build instructions](docs/desktop.md)
+The Windows editor can import, edit, save, and export tours offline. Use the refresh icon to check for and install available updates. [Desktop build instructions](docs/desktop.md)
 
 ## Try another example
 

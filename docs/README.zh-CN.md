@@ -1,21 +1,21 @@
 # ReadmeZoom
 
-[试用 AI 推荐焦点](https://suzhiboy.github.io/readmezoom/?example=ai&lang=zh) · [参赛实现和测试](ai-openbuild.md)
+把最多四张截图做成 GitHub README 里的动画导览。可以在网页中本地编辑和导出，也可以使用离线 Windows 桌面版。
 
-把最多四张截图做成 GitHub README 里的动画导览。标出想展示的细节，导出动画，再复制 Markdown。
-
-[试用双截图示例](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=zh) · [查看导出的 SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [观看编辑器实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4) · [English](../README.md)
+[在线试用](https://suzhiboy.github.io/readmezoom/?example=walkthrough&lang=zh) · [下载 Windows 版（x64）](https://github.com/suzhiboy/readmezoom/releases/latest) · [试用 AI 推荐焦点](https://suzhiboy.github.io/readmezoom/?example=ai&lang=zh) · [English](../README.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="../public/launch/two-screenshot-tour.png">
   <img src="../public/launch/two-screenshot-tour.svg" alt="导览先在项目看板上放大一张卡片，再淡入项目详情，展示进度和下一项任务。">
 </picture>
 
-试用链接会直接打开这段可编辑的导览。点「播放」预览，或点「新建导览」从自己的截图开始。图片处理在浏览器本地完成，无需账号或上传，导出文件也没有强制水印。
+在线示例会打开一段可编辑的导览。点「播放」预览，或点「新建导览」从自己的截图开始。[查看导出的 SVG](https://suzhiboy.github.io/readmezoom/launch/two-screenshot-tour.svg) · [观看编辑器实操视频](https://suzhiboy.github.io/readmezoom/launch/walkthrough-zh.mp4)
+
+图片处理在本地完成，无需账号或上传，导出文件也没有强制水印。在网页编辑器中，点击「AI 推荐焦点」，即可根据截图中的文字推荐可编辑的缩放位置。[参赛实现和测试](ai-openbuild.md)
 
 也可以直接把自己的截图粘贴或拖到未修改的示例上，开始一段新导览。要继续编辑原示例，可以用「更换图片」或「添加截图」。
 
-Windows x64 桌面版会在独立窗口打开编辑器，断网也能导入截图、编辑、保存和导出导览。点击右上角的刷新图标可以检查更新，有新版时可直接在应用内安装。[Windows 下载](https://github.com/suzhiboy/readmezoom/releases) · [桌面版构建说明](desktop.md)
+Windows 桌面版断网也能导入截图、编辑、保存和导出导览。点击右上角的刷新图标可以检查更新，有新版时可直接在应用内安装。[桌面版构建说明](desktop.md)
 
 ## 更多示例
 
