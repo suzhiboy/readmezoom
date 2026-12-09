@@ -12,32 +12,41 @@ export function recognizeScreenshot(
 ): Promise<RecognizedLine[]> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted()
-    // The outer worker owns Tesseract's worker even while createWorker is pending.
-    const worker = new Worker(new URL('./ocr.worker.ts', import.meta.url), { type: 'module' })
+    const run = new AbortController()
+    // WebView2 serves bundled resources to workers created directly by the app window.
+    const worker = import.meta.env.MODE === 'desktop' ? null :
+      new Worker(new URL('./ocr.worker.ts', import.meta.url), { type: 'module' })
     const stop = () => {
       clearTimeout(deadline)
       signal.removeEventListener('abort', abort)
-      worker.terminate()
+      run.abort()
+      worker?.terminate()
     }
     const fail = (reason: unknown) => { stop(); reject(reason) }
+    const finish = (lines: RecognizedLine[]) => { stop(); resolve(lines) }
     const abort = () => fail(signal.reason)
     const timeout = () => fail(new DOMException('OCR phase timed out', 'TimeoutError'))
+    const recognizing = () => {
+      if (run.signal.aborted) return
+      clearTimeout(deadline)
+      deadline = setTimeout(timeout, phaseTimeout)
+      onRecognizing()
+    }
     let deadline = setTimeout(timeout, phaseTimeout)
     signal.addEventListener('abort', abort, { once: true })
 
-    worker.onmessage = ({ data }: MessageEvent<OcrReply>) => {
-      if (data.type === 'recognizing') {
-        clearTimeout(deadline)
-        deadline = setTimeout(timeout, phaseTimeout)
-        onRecognizing()
-      } else if (data.type === 'result') {
-        stop()
-        resolve(data.lines)
-      } else fail(new Error('OCR worker failed'))
-    }
-    worker.onerror = () => fail(new Error('OCR worker failed'))
-    worker.onmessageerror = () => fail(new Error('Unreadable OCR result'))
     const job: OcrJob = { image: source.url, language, assets: new URL('./ocr/', document.baseURI).href }
-    worker.postMessage(job)
+    if (worker) {
+      worker.onmessage = ({ data }: MessageEvent<OcrReply>) => {
+        if (data.type === 'recognizing') recognizing()
+        else if (data.type === 'result') finish(data.lines)
+        else fail(new Error('OCR worker failed'))
+      }
+      worker.onerror = () => fail(new Error('OCR worker failed'))
+      worker.onmessageerror = () => fail(new Error('Unreadable OCR result'))
+      worker.postMessage(job)
+    } else {
+      void import('./ocr-engine.ts').then(({ runOcr }) => runOcr(job, recognizing, run.signal)).then(finish, fail)
+    }
   })
 }
