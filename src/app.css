@@ -46,6 +46,9 @@
   display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-inline: 16px;
 }
 .studio-toolbar { min-height: 55px; }
+.studio-tools { display: flex; align-items: center; gap: 4px; }
+.studio-tools .icon-btn { width: 32px; height: 32px; min-height: 32px; }
+.studio-tools .source-size { margin-right: 6px; }
 .view-switch { display: inline-flex; gap: 2px; background: #eef1f7; border-radius: 8px; padding: 3px; }
 .view-switch button {
   display: flex; align-items: center; justify-content: center; gap: 7px; padding: 5px 11px;
@@ -90,8 +93,9 @@
   border-radius: 100%; background: #244adc; border: 2px solid #fff; color: #fff;
   aspect-ratio: 1; font-size: 13px; font-weight: 750; padding: 0;
 }
-.pin { width: 27px; box-shadow: 0 0 0 2px #244adc70; }
-.pin.selected, .pin:hover { outline: 3px solid #99afff; outline-offset: 1px; }
+.pin { width: 27px; box-shadow: 0 0 0 2px #244adc70; cursor: grab; touch-action: none; user-select: none; }
+.pin.dragging { cursor: grabbing; }
+.pin.selected, .pin:hover, .pin.dragging { outline: 3px solid #99afff; outline-offset: 1px; }
 .live-note { outline: 2px solid var(--ring); outline-offset: 3px; }
 .spotlight-mask {
   position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%);
@@ -279,6 +283,7 @@ input:not([type]), textarea {
   .inspector { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 10px; }
 }
 @media (max-width: 470px) {
+  .studio-tools .source-size { display: none; }
   .header-actions { gap: 3px; }
   .header-actions .button { padding-inline: 7px; }
   .brand { font-size: 17px; gap: 6px; }

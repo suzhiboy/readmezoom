@@ -50,6 +50,10 @@ test('suggest and apply focus points with the bundled OCR model', async ({ page 
   await page.getByRole('checkbox', { name: 'Open the README' }).uncheck()
   await page.getByRole('button', { name: 'Add selected focus points' }).click()
   await expect(page.locator('.pin')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(page.locator('.pin')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Redo', exact: true }).click()
+  await expect(page.locator('.pin')).toHaveCount(2)
   await expect(page.getByLabel('Caption', { exact: true })).toHaveValue('Install dependencies')
   await page.getByLabel('Caption', { exact: true }).fill('Install the project')
   const saved = await download(page, 'Save project settings')
@@ -101,6 +105,100 @@ test('edit, reorder, preview, and round-trip project settings', async ({ page })
   await expect(page.getByTitle('replacement.png')).toBeVisible()
   await expect(page.locator('.point-list .point')).toHaveCount(4)
   await expect(page.locator('.point-list .point').nth(2)).toContainText('A custom focal point')
+})
+
+test('drag a focus point in place and undo the whole gesture in one step', async ({ page }) => {
+  await openEditor(page)
+  const pin = page.locator('.pin').nth(1)
+  const undo = page.getByRole('button', { name: 'Undo', exact: true })
+  const redo = page.getByRole('button', { name: 'Redo', exact: true })
+  const pinX = async () => (await pin.boundingBox())!.x
+  const original = (await pin.boundingBox())!
+  const start = { x: original.x + original.width / 2 - 3, y: original.y + original.height / 2 }
+  await page.mouse.move(start.x, start.y)
+  await page.mouse.down()
+  await page.mouse.move(start.x + 44, start.y - 25, { steps: 5 })
+  await expect.poll(pinX).toBeCloseTo(original.x + 44, 0)
+  await page.mouse.up()
+  await expect(page.locator('.pin')).toHaveCount(3)
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+  expect((await pin.boundingBox())!.y).toBeCloseTo(original.y - 25, 0)
+
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(undo).toBeDisabled()
+  await expect.poll(pinX).toBeCloseTo(original.x, 0)
+  await page.keyboard.press('ControlOrMeta+Shift+z')
+  await expect(redo).toBeDisabled()
+  await expect.poll(pinX).toBeCloseTo(original.x + 44, 0)
+
+  await pin.click()
+  await undo.click()
+  await expect(undo).toBeDisabled()
+  await expect.poll(pinX).toBeCloseTo(original.x, 0)
+
+  await pin.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(pinX).toBeGreaterThan(original.x)
+  await expect(redo).toBeDisabled()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(pinX).toBeCloseTo(original.x, 0)
+  await page.keyboard.press('ControlOrMeta+y')
+  await expect.poll(pinX).toBeGreaterThan(original.x)
+})
+
+test('restore a deleted point across screenshots and discard redo after a new edit', async ({ page }) => {
+  await page.goto('/?example=walkthrough&lang=en')
+  const undo = page.getByRole('button', { name: 'Undo', exact: true })
+  const redo = page.getByRole('button', { name: 'Redo', exact: true })
+  const caption = page.getByLabel('Caption', { exact: true })
+  await expect(caption).toHaveValue('Choose a project')
+  await page.getByRole('button', { name: 'Remove focus point' }).click()
+  await expect(page.locator('.pin')).toHaveCount(0)
+  await page.locator('.scene-thumb').nth(1).click()
+  await undo.click()
+  await expect(caption).toHaveValue('Choose a project')
+  await expect(page.locator('.pin')).toHaveCount(1)
+  await redo.click()
+  await expect(page.locator('.pin')).toHaveCount(0)
+  await undo.click()
+  await page.getByRole('button', { name: 'Dark', exact: true }).click()
+  await expect(redo).toBeDisabled()
+  await undo.click()
+  await expect(page.getByRole('button', { name: 'Minimal', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('keep a focus point inside the screenshot when released outside the canvas', async ({ page }) => {
+  await openEditor(page)
+  const canvas = (await page.locator('.source-frame').boundingBox())!
+  const pin = (await page.locator('.pin').first().boundingBox())!
+  await page.mouse.move(pin.x + pin.width / 2, pin.y + pin.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(canvas.x + canvas.width + 45, canvas.y - 25, { steps: 8 })
+  await page.mouse.up()
+  await expect(page.locator('.pin')).toHaveCount(3)
+  const saved = await download(page, 'Save project settings')
+  expect(JSON.parse(saved.bytes.toString()).points[0]).toMatchObject({ x: 1, y: 0 })
+})
+
+test('undo a caption edit and screenshot import without losing the original tour', async ({ page }) => {
+  await page.goto('/?example=walkthrough&lang=en')
+  const caption = page.getByLabel('Caption', { exact: true })
+  const undo = page.getByRole('button', { name: 'Undo', exact: true })
+  await expect(caption).toHaveValue('Choose a project')
+  await caption.fill('')
+  await caption.pressSequentially('A longer caption')
+  await undo.click()
+  await expect(caption).toHaveValue('Choose a project')
+  await expect(undo).toBeDisabled()
+
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]:not([multiple])').setInputFiles({
+    name: 'replacement.png', mimeType: 'image/png', buffer: await readFile('docs/assets/readme-demo.png'),
+  })
+  await expect(page.getByTitle('replacement.png')).toBeVisible()
+  await undo.click()
+  await expect(caption).toHaveValue('Choose a project')
+  await expect(page.locator('.scene-thumb')).toHaveCount(2)
+  await expect(page).toHaveURL(url => url.searchParams.get('example') === 'walkthrough' && url.searchParams.get('lang') === 'en')
 })
 
 test('open and share editable examples without adding a user image to the link', async ({ page }) => {

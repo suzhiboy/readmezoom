@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { CSSProperties, DragEvent } from 'react'
 import {
   ArrowDown, ArrowUp, CircleHelp, Crosshair, Download, FolderOpen, Github,
   ImagePlus, LockKeyhole, MousePointer2, PanelsTopLeft, Pause, Play, RotateCcw,
-  Save, Sparkles, Trash2, X,
+  Redo2, Save, Sparkles, Trash2, Undo2, X,
 } from 'lucide-react'
 import { ExportDialog } from './ExportDialog.tsx'
 import { ExamplesDialog } from './ExamplesDialog.tsx'
 import { FocusSuggestions } from './FocusSuggestions.tsx'
+import { editorHistory, initialHistory, updatePoints } from './editor-history.ts'
+import type { EditorState } from './editor-history.ts'
 import { exampleFromUrl, exampleLink, exampleShots, examples } from './examples.ts'
 import type { ExampleId } from './examples.ts'
 import { languageFromUrl, messages } from './i18n.ts'
@@ -34,18 +36,22 @@ function getLanguage(): Language {
   catch { return 'en' }
 }
 
+function withTour(next: Shot<Screenshot>[], theme: Theme, example: EditorState['example'] = null): EditorState {
+  return {
+    shots: next, theme, example, selectedShot: 0, pendingPoints: [],
+    keep: false, selected: next[0].points.length ? 0 : -1,
+  }
+}
+
 export function App() {
   const [lang, setLanguage] = useState<Language>(getLanguage)
   const words = messages[lang]
-  const [shots, setShots] = useState<Shot<Screenshot>[]>([])
-  const [selectedShot, setSelectedShot] = useState(0)
-  const [pendingPoints, setPendingPoints] = useState<Focus[]>([])
-  const [theme, setTheme] = useState<Theme>('minimal')
+  const [edits, dispatch] = useReducer(editorHistory, initialHistory)
+  const editor = edits.present
+  const { shots, selectedShot, pendingPoints, theme, selected, keep, example } = editor
   const source = shots[selectedShot]?.source ?? null
   const points = shots[selectedShot]?.points ?? pendingPoints
   const project: Project = { version: 1, theme, points }
-  const [selected, setSelected] = useState(0)
-  const [keep, setKeep] = useState(false)
   const [preview, setPreview] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
@@ -65,7 +71,7 @@ export function App() {
   const guide = useRef<HTMLDialogElement>(null)
   const gallery = useRef<HTMLDialogElement>(null)
   const loadSequence = useRef(0)
-  const openedExample = useRef<{ shots: Shot<Screenshot>[]; theme: Theme } | null>(null)
+  const pointEditGroup = useRef<symbol | undefined>(undefined)
   const dragDepth = useRef(0)
   const timeRef = useRef(0)
   const mounted = useRef(false)
@@ -82,16 +88,7 @@ export function App() {
     seek(0)
   }, [seek])
 
-  const replaceTour = useCallback((next: Shot<Screenshot>[], nextTheme: Theme) => {
-    setShots(next)
-    setTheme(nextTheme)
-    setSelectedShot(0)
-    setPendingPoints([])
-    setKeep(false)
-    setSelected(next[0].points.length ? 0 : -1)
-  }, [])
-
-  const loadScreenshot = useCallback(async (input: File | ExampleId, mode: 'replace' | 'new' = 'replace') => {
+  const loadScreenshot = useCallback(async (input: File | ExampleId, mode: 'replace' | 'new' = 'replace', initial = false) => {
     const id = ++loadSequence.current
     const example = typeof input === 'string' ? examples[input] : null
     setLoading(true)
@@ -103,28 +100,29 @@ export function App() {
         })))
         if (id !== loadSequence.current) return
         const exampleTheme = examples[input].theme
-        openedExample.current = { shots: next, theme: exampleTheme }
-        replaceTour(next, exampleTheme)
+        dispatch({ type: initial ? 'initialize' : 'edit', change: () => withTour(next, exampleTheme, { id: input, shots: next, theme: exampleTheme }) })
       } else {
         const next = await screenshotFrom(input, input.name || 'screenshot.png')
         if (id !== loadSequence.current) return
-        if (mode === 'new') {
-          replaceTour([{ source: next, points: [] }], 'minimal')
-        } else {
-          setShots(current => current.length
-            ? current.map((shot, index) => index === selectedShot ? { source: next, points: keep ? shot.points : [] } : shot)
-            : [{ source: next, points: keep ? pendingPoints : [] }])
-          if (!keep) setSelected(-1)
-        }
+        dispatch({ type: 'edit', change: current => {
+          if (mode === 'new') return withTour([{ source: next, points: [] }], 'minimal')
+          const index = source ? current.shots.findIndex(shot => shot.source === source) : 0
+          if (index < 0) return current
+          const replacement = { source: next, points: current.keep ? current.shots[index]?.points ?? current.pendingPoints : [] }
+          const nextShots = current.shots.length ? current.shots.map((shot, i) => i === index ? replacement : shot) : [replacement]
+          return {
+            ...current, shots: nextShots, example: null,
+            selected: !current.keep && current.selectedShot === index ? -1 : current.selected,
+          }
+        } })
       }
-      history.replaceState(null, '', exampleLink(new URL(location.href), typeof input === 'string' ? input : null))
       editMode()
     } catch {
       if (id === loadSequence.current) setStatus(example ? words.exampleUnavailable : words.invalidImage)
     } finally {
       if (id === loadSequence.current) setLoading(false)
     }
-  }, [keep, editMode, lang, words, pendingPoints, replaceTour, selectedShot])
+  }, [editMode, lang, source, words])
 
   const importScreenshots = useCallback(async (files: File[], mode: 'append' | 'new' = 'append') => {
     if ((mode === 'append' ? shots.length : 0) + files.length > maxShots) {
@@ -139,36 +137,35 @@ export function App() {
         source: await screenshotFrom(file, file.name || 'screenshot.png'), points: [],
       })))
       if (id !== loadSequence.current) return
-      if (mode === 'new') replaceTour(next, 'minimal')
-      else {
-        setShots(current => [...current, ...next])
-        setSelectedShot(shots.length)
-        setSelected(-1)
-      }
-      history.replaceState(null, '', exampleLink(new URL(location.href), null))
+      dispatch({ type: 'edit', change: current => mode === 'new' ? withTour(next, 'minimal') : {
+        ...current, shots: [...current.shots, ...next], selectedShot: current.shots.length, selected: -1, example: null,
+      } })
       editMode()
     } catch {
       if (id === loadSequence.current) setStatus(words.invalidImage)
     } finally {
       if (id === loadSequence.current) setLoading(false)
     }
-  }, [shots.length, editMode, replaceTour, words])
+  }, [shots.length, editMode, words])
 
   const importFromCanvas = useCallback((files: File[]) => {
-    const example = openedExample.current
     if (example?.shots === shots && example.theme === theme && !keep) {
       void importScreenshots(files, 'new')
     } else if (files.length > 1) void importScreenshots(files)
     else if (multiPreview) setStatus(words.editSceneFirst)
     else void loadScreenshot(files[0])
-  }, [shots, theme, keep, importScreenshots, loadScreenshot, multiPreview, words.editSceneFirst])
+  }, [example, shots, theme, keep, importScreenshots, loadScreenshot, multiPreview, words.editSceneFirst])
 
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true
-      void loadScreenshot(exampleFromUrl(new URL(location.href)))
+      void loadScreenshot(exampleFromUrl(new URL(location.href)), 'replace', true)
     }
   }, [loadScreenshot])
+
+  useEffect(() => {
+    if (example !== undefined) history.replaceState(null, '', exampleLink(new URL(location.href), example?.id ?? null))
+  }, [example])
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
@@ -219,22 +216,49 @@ export function App() {
     return () => motion.removeEventListener('change', onChange)
   }, [])
 
-  const updatePoints = (next: Focus[]) => {
-    if (!source) setPendingPoints(next)
-    else setShots(current => current.map((shot, index) => index === selectedShot ? { ...shot, points: next } : shot))
-  }
+  const canUndo = !loading && edits.past.length > 0
+  const canRedo = !loading && edits.future.length > 0
+  const restoreEdit = useCallback((direction: 'undo' | 'redo') => {
+    if (!(direction === 'undo' ? canUndo : canRedo)) return
+    dispatch({ type: direction })
+    setStatus('')
+    editMode()
+  }, [canUndo, canRedo, editMode])
+
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || (!event.ctrlKey && !event.metaKey)) return
+      const key = event.key.toLowerCase()
+      if (key !== 'z' && key !== 'y') return
+      if (exportOpen || document.querySelector('dialog[open]')) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable ||
+          target.matches('textarea, select, input:not([type="range"]):not([type="checkbox"])'))) return
+      event.preventDefault()
+      restoreEdit(key === 'y' || event.shiftKey ? 'redo' : 'undo')
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [exportOpen, restoreEdit])
+
   const addPoint = (x: number, y: number) => {
     if (project.points.length >= maxPoints) {
       setStatus(words.tooMany)
       return
     }
     setStatus('')
-    setSelected(project.points.length)
-    updatePoints([...points, { x, y, label: '', zoom: 1.8, hold: 1.25 }])
+    dispatch({ type: 'edit', change: current => updatePoints(current, [...points, { x, y, label: '', zoom: 1.8, hold: 1.25 }], points.length) })
   }
-  const changePoint = (change: Partial<Focus>) => {
+  const changePoint = (index: number, change: Partial<Focus>, group?: symbol) => {
+    const previous = points[index]
+    if (!previous || !Object.entries(change).some(([key, value]) => previous[key as keyof Focus] !== value)) return
     editMode()
-    updatePoints(points.map((focus, index) => index === selected ? { ...focus, ...change } : focus))
+    const next = points.map((focus, i) => i === index ? { ...focus, ...change } : focus)
+    dispatch({ type: 'edit', group, change: current => updatePoints(current, next, index) })
+  }
+  const editPointField = {
+    onFocus: () => { pointEditGroup.current = Symbol() },
+    onBlur: () => { pointEditGroup.current = undefined },
   }
   const movePoint = (offset: number) => {
     editMode()
@@ -243,18 +267,16 @@ export function App() {
     const moved = points[selected]
     points[selected] = points[target]
     points[target] = moved
-    updatePoints(points)
-    setSelected(target)
+    dispatch({ type: 'edit', change: current => updatePoints(current, points, target) })
   }
   const removePoint = () => {
     editMode()
     const points = project.points.filter((_, index) => index !== selected)
-    updatePoints(points)
-    setSelected(Math.min(selected, points.length - 1))
+    dispatch({ type: 'edit', change: current => updatePoints(current, points, Math.min(selected, points.length - 1)) })
     setStatus('')
   }
   const selectPoint = (index: number) => {
-    setSelected(index)
+    dispatch({ type: 'select', change: current => ({ ...current, selected: index }) })
     editMode()
   }
   const canPlay = shots.length > 1 || points.length > 0
@@ -278,18 +300,13 @@ export function App() {
       const next = await readProjectFile(file)
       if (id !== loadSequence.current) return
       if (next.kind === 'tour') {
-        setShots(next.shots)
-        setTheme(next.theme)
-        setSelectedShot(0)
-        setSelected(next.shots[0].points.length ? 0 : -1)
-        setKeep(false)
-        history.replaceState(null, '', exampleLink(new URL(location.href), null))
+        dispatch({ type: 'edit', change: () => withTour(next.shots, next.theme) })
         setStatus(words.tourLoaded)
       } else {
-        updatePoints(next.project.points)
-        setTheme(next.project.theme)
-        setKeep(true)
-        setSelected(next.project.points.length ? 0 : -1)
+        dispatch({ type: 'edit', change: current => ({
+          ...updatePoints(current, next.project.points, next.project.points.length ? 0 : -1),
+          theme: next.project.theme, keep: true,
+        }) })
         setStatus(words.loaded)
       }
       editMode()
@@ -300,24 +317,22 @@ export function App() {
     }
   }
   const selectScene = (index: number) => {
-    setSelectedShot(index)
-    setSelected(shots[index].points.length ? 0 : -1)
+    dispatch({ type: 'select', change: current => ({
+      ...current, selectedShot: index, selected: current.shots[index].points.length ? 0 : -1,
+    }) })
     editMode()
   }
   const moveScene = (offset: number) => {
     const next = [...shots]
     const [scene] = next.splice(selectedShot, 1)
     next.splice(selectedShot + offset, 0, scene)
-    setShots(next)
-    setSelectedShot(selectedShot + offset)
+    dispatch({ type: 'edit', change: current => ({ ...current, shots: next, selectedShot: selectedShot + offset }) })
     editMode()
   }
   const removeScene = () => {
     const next = shots.filter((_, index) => index !== selectedShot)
     const index = Math.min(selectedShot, next.length - 1)
-    setShots(next)
-    setSelectedShot(index)
-    setSelected(next[index].points.length ? 0 : -1)
+    dispatch({ type: 'edit', change: current => ({ ...current, shots: next, selectedShot: index, selected: next[index].points.length ? 0 : -1 }) })
     editMode()
   }
   const fileDrag = (event: DragEvent) => event.dataTransfer.types.includes('Files')
@@ -384,14 +399,20 @@ export function App() {
                   if (canPlay && !matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true)
                 }}><Play size={15} />{words.preview}</button>
             </div>
-            {shownSource && <span className="source-size">{shownSource.width} × {shownSource.height}</span>}
+            <div className="studio-tools">
+              {shownSource && <span className="source-size">{shownSource.width} × {shownSource.height}</span>}
+              <button className="icon-btn" disabled={!canUndo} title={words.undo} aria-label={words.undo}
+                aria-keyshortcuts="Control+Z Meta+Z" onClick={() => restoreEdit('undo')}><Undo2 size={16} /></button>
+              <button className="icon-btn" disabled={!canRedo} title={words.redo} aria-label={words.redo}
+                aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y" onClick={() => restoreEdit('redo')}><Redo2 size={16} /></button>
+            </div>
           </div>
           {source && <SceneStrip shots={shots} selected={shownShot} words={words} busy={loading} preview={multiPreview}
             onAdd={() => addInput.current?.click()} onSelect={selectScene} onMove={moveScene} onRemove={removeScene} />}
           <div className="stage-wrap" aria-busy={loading}>
             {multiPreview ? <TourPreview shots={shots} tour={tour} theme={theme} time={time} /> :
               <Stage source={source} project={project} words={words} timeline={timeline} time={time} preview={preview}
-                selected={selected} onSelect={selectPoint} onPoint={addPoint} openImage={openImage} />}
+                selected={selected} onSelect={selectPoint} onPoint={addPoint} onMovePoint={changePoint} openImage={openImage} />}
           </div>
           <div className="stage-footer">
             <span>{preview ? <PanelsTopLeft size={14} /> : <Crosshair size={14} />}
@@ -436,20 +457,25 @@ export function App() {
               </div>}
             {ready && source && !preview && <FocusSuggestions source={source} points={points} lang={lang} words={words}
               onApply={suggestions => {
-                updatePoints([...points, ...suggestions])
-                setSelected(points.length)
+                dispatch({
+                  type: 'edit',
+                  change: current => updatePoints(current, [...points, ...suggestions], points.length),
+                })
                 setStatus('')
               }} />}
             {!multiPreview && point && <div className="point-form">
               <label>{words.caption}
-                <input value={point.label} maxLength={60} onChange={event => changePoint({ label: event.target.value })} placeholder={words.labelPlaceholder} />
+                <input value={point.label} maxLength={60} {...editPointField} placeholder={words.labelPlaceholder}
+                  onChange={event => changePoint(selected, { label: event.target.value }, pointEditGroup.current)} />
               </label>
               <div className="slider-row">
                 <label><span>{words.zoom}<output>{point.zoom.toFixed(1)}×</output></span>
-                  <input type="range" value={point.zoom} min="1.2" max="3" step="0.1" onChange={event => changePoint({ zoom: +event.target.value })} />
+                  <input type="range" value={point.zoom} min="1.2" max="3" step="0.1" {...editPointField}
+                    onChange={event => changePoint(selected, { zoom: +event.target.value }, pointEditGroup.current)} />
                 </label>
                 <label><span>{words.hold}<output>{point.hold.toFixed(2)}s</output></span>
-                  <input type="range" value={point.hold} min="0.5" max="3" step="0.25" onChange={event => changePoint({ hold: +event.target.value })} />
+                  <input type="range" value={point.hold} min="0.5" max="3" step="0.25" {...editPointField}
+                    onChange={event => changePoint(selected, { hold: +event.target.value }, pointEditGroup.current)} />
                 </label>
               </div>
               <div className="point-actions">
@@ -466,7 +492,7 @@ export function App() {
                 const theme = themes[item]
                 const color = 'end' in theme ? `linear-gradient(135deg, ${theme.background}, ${theme.end})` : theme.background
                 return <button key={item} className={project.theme === item ? 'theme active' : 'theme'} aria-pressed={project.theme === item}
-                  onClick={() => setTheme(item)}>
+                  onClick={() => dispatch({ type: 'edit', change: current => current.theme === item ? current : { ...current, theme: item } })}>
                   <span className="swatch" style={{ background: color }}><span style={{ background: theme.matte, borderColor: theme.accent }} /></span>{words[item]}
                 </button>
               })}
@@ -477,7 +503,10 @@ export function App() {
       <footer className="workspace-footer">
         <span><LockKeyhole size={14} />{words.local}</span>
         <div className="project-actions">
-          <label className="checkbox"><input type="checkbox" checked={keep} onChange={event => setKeep(event.target.checked)} />{words.keep}</label>
+          <label className="checkbox"><input type="checkbox" checked={keep} onChange={event => {
+            const keep = event.target.checked
+            dispatch({ type: 'edit', change: current => ({ ...current, keep }) })
+          }} />{words.keep}</label>
           <button className="icon-btn" aria-label={words.load} title={words.load} onClick={() => projectInput.current?.click()}><FolderOpen size={17} /></button>
           <button className="icon-btn" disabled={multiPreview} aria-label={words.save} title={words.save} onClick={saveProject}><Save size={16} /></button>
           {source && <button className="button" disabled={loading} onClick={saveTour}><Save size={16} />{words.saveTour}</button>}
