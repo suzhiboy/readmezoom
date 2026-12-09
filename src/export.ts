@@ -2,6 +2,8 @@ import type { Screenshot } from './input.ts'
 import { drawTourFrame, escapeXml, makeTourSvg } from './render.ts'
 import { fitFrame } from './scene.ts'
 import type { Theme } from './scene.ts'
+import { compressSvgImages } from './svg-images.ts'
+import type { SvgQuality } from './svg-images.ts'
 import { buildTour } from './tour.ts'
 import type { Shot } from './tour.ts'
 
@@ -71,9 +73,12 @@ async function gifInWorker(shots: Shot<Screenshot>[], theme: Theme, onProgress: 
   })
 }
 
-export async function exportImage(shots: Shot<Screenshot>[], theme: Theme, format: Format, onProgress: (n: number) => void, signal: AbortSignal) {
+export async function exportImage(shots: Shot<Screenshot>[], theme: Theme, format: Format, onProgress: (n: number) => void, signal: AbortSignal, svgQuality: SvgQuality = 'lossless') {
   signal.throwIfAborted()
-  if (format === 'svg') return new Blob([makeTourSvg(shots, theme)], { type: 'image/svg+xml;charset=utf-8' })
+  if (format === 'svg') {
+    const images = svgQuality === 'lossless' ? shots : await compressSvgImages(shots, svgQuality, onProgress, signal)
+    return new Blob([makeTourSvg(images, theme)], { type: 'image/svg+xml;charset=utf-8' })
+  }
   if (format === 'mp4') {
     const { exportMp4 } = await import('./mp4.ts')
     return exportMp4(shots, theme, onProgress, signal)

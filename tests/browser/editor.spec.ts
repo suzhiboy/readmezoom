@@ -510,6 +510,85 @@ test('keep Chinese export filenames and link to both files in the README', async
   expect((await download(page, '下载 PNG')).name).toBe('项目导览.png')
 })
 
+test('compress each SVG screenshot while retaining transparent pixels and the tour geometry', async ({ page }) => {
+  await openEditor(page)
+  const inputs = await page.evaluate(() => {
+    const make = (width: number, height: number, type: 'image/jpeg' | 'image/png') => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const context = canvas.getContext('2d')!
+      const pixels = context.createImageData(width, height)
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const index = (y * width + x) * 4
+          pixels.data[index] = 120 + Math.sin(x / 34 + y / 55) * 90
+          pixels.data[index + 1] = 110 + Math.cos(x / 27 - y / 47) * 85
+          pixels.data[index + 2] = 150 + Math.sin((x + y) / 42) * 105
+          pixels.data[index + 3] = type === 'image/jpeg' ? 255 : Math.min(255, Math.max(0, x - 32))
+        }
+      }
+      context.putImageData(pixels, 0, 0)
+      return canvas.toDataURL(type, 0.92).split(',')[1]
+    }
+    return { photo: make(1600, 800, 'image/jpeg'), alpha: make(800, 1600, 'image/png') }
+  })
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"]:not([multiple])').setInputFiles({
+    name: 'gradient.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(inputs.photo, 'base64'),
+  })
+  await expect(page.getByTitle('gradient.jpg')).toBeVisible()
+  await page.locator('.source-frame').click({ position: { x: 90, y: 75 } })
+  await page.locator('input[accept="image/png,image/jpeg,image/webp"][multiple]').setInputFiles({
+    name: 'transparent.png', mimeType: 'image/png', buffer: Buffer.from(inputs.alpha, 'base64'),
+  })
+  await expect(page.getByTitle('transparent.png')).toBeVisible()
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+
+  const quality = page.getByRole('combobox', { name: 'SVG image quality' })
+  await expect(quality).toHaveValue('lossless')
+  const original = await download(page, 'Download')
+  await quality.selectOption('balanced')
+  const balanced = await download(page, 'Download')
+  await quality.selectOption('compact')
+  const compact = await download(page, 'Download')
+  expect(compact.bytes.length).toBeLessThan(balanced.bytes.length)
+  expect(balanced.bytes.length).toBeLessThan(original.bytes.length * 0.7)
+
+  const raster = /data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+/g
+  const originalMarkup = original.bytes.toString()
+  const compactMarkup = compact.bytes.toString()
+  expect(compactMarkup.replace(raster, 'RASTER')).toBe(originalMarkup.replace(raster, 'RASTER'))
+  const [jpeg, png] = compactMarkup.match(raster)!
+  expect(jpeg).toMatch(/^data:image\/jpeg;/)
+  expect(png).toMatch(/^data:image\/png;/)
+  const embedded = await page.evaluate(async urls => Promise.all(urls.map(async url => {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    return [image.naturalWidth, image.naturalHeight, context.getImageData(0, 0, 1, 1).data[3]]
+  })), [jpeg, png])
+  expect(embedded).toEqual([[1000, 500, 255], [500, 1000, 0]])
+  await page.getByRole('button', { name: /PNG Static/ }).click()
+  await expect(quality).toHaveCount(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const sample = await page.evaluate(async svgs => Promise.all(svgs.map(async svg => {
+    const image = new Image()
+    image.src = `data:image/svg+xml;base64,${svg}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, Math.floor(image.naturalWidth / 2), Math.floor(image.naturalHeight / 2), 1, 1, 0, 0, 1, 1)
+    return Array.from(context.getImageData(0, 0, 1, 1).data)
+  })), [original.bytes.toString('base64'), compact.bytes.toString('base64')])
+  expect(sample[0][0]).toBeLessThan(220)
+  expect(sample[1].every((channel, index) => Math.abs(channel - sample[0][index]) <= 12)).toBe(true)
+})
+
 test('download a playable MP4 on browsers with H.264 encoding, or explain unavailability', async ({ page }) => {
   test.setTimeout(60_000)
   await openEditor(page)

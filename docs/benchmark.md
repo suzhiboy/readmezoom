@@ -19,6 +19,15 @@ Each line lists the original PNG capture, exported SVG, exported GIF, and static
 - [Python](https://www.python.org/) — 83,882 / 193,674 / 549,049 / 176,878
 - [TypeScript](https://www.typescriptlang.org/) — 74,918 / 157,158 / 767,925 / 160,333
 
+## SVG image quality
+
+Lossless is the default. Balanced targets a 1400-pixel longest edge with JPEG quality 0.86, and Compact targets 1000 pixels with JPEG quality 0.72. Each tier can resize transparent images as PNG. The exporter keeps the existing raster if re-encoding would make it bigger. Both tiers preserve the tour's layout, animation, and vector captions.
+
+The following Chromium measurements use local repository images as inputs. Each line gives Lossless, Balanced, and Compact SVG sizes in bytes for the same three-focus tour.
+
+- `docs/assets/readme-demo.png` — 292,243 / 93,956 / 56,508. Balanced saves 67.9% and Compact saves 80.7%.
+- `public/share-card.png` — 772,619 / 101,108 / 53,940. Balanced saves 86.9% and Compact saves 93.0%.
+
 ## Reproduce
 
 ```sh
@@ -28,4 +37,8 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4174 --strictPort
 ```
 
-In another terminal, run `node scripts/benchmark.mjs`. The script visits the public sites for fresh screenshots and loads them into the local editor. Live content, rendering, and file sizes may vary.
+In another terminal, run `node scripts/benchmark.mjs`. The script visits the public sites for fresh screenshots and loads them into the local editor. Live content, rendering, and file sizes may vary. Pass page URLs to run a subset, or use the local inputs above for a repeatable comparison.
+
+```sh
+node scripts/benchmark.mjs docs/assets/readme-demo.png public/share-card.png
+```

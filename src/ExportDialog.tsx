@@ -6,6 +6,7 @@ import { downloadFile } from './input.ts'
 import type { Screenshot } from './input.ts'
 import type { Language, messages } from './i18n.ts'
 import type { Theme } from './scene.ts'
+import type { SvgQuality } from './svg-images.ts'
 import type { Shot } from './tour.ts'
 
 export type Copy = typeof messages.en
@@ -21,6 +22,7 @@ export function ExportDialog({ shots, theme, lang, words, onClose }: {
   const job = useRef<AbortController | null>(null)
   const snippet = useRef<HTMLTextAreaElement>(null)
   const [format, setFormat] = useState<Format>(shots.length > 1 || shots[0].points.length ? 'svg' : 'png')
+  const [svgQuality, setSvgQuality] = useState<SvgQuality>('lossless')
   const [name, setName] = useState('readme-demo')
   const [alt, setAlt] = useState('')
   const [assetFolder, setAssetFolder] = useState('')
@@ -51,7 +53,7 @@ export function ExportDialog({ shots, theme, lang, words, onClose }: {
     setStatus('')
     setProgress(0)
     try {
-      const blob = await exportImage(shots, theme, target, setProgress, controller.signal)
+      const blob = await exportImage(shots, theme, target, setProgress, controller.signal, svgQuality)
       if (!controller.signal.aborted) {
         downloadFile(blob, exportFilename(name, target))
         setStatus(words.ready)
@@ -104,6 +106,17 @@ export function ExportDialog({ shots, theme, lang, words, onClose }: {
       <label className="asset-folder">{words.assetFolder}
         <input value={assetFolder} placeholder="assets" spellCheck={false} onChange={event => setAssetFolder(event.target.value)} />
       </label>
+      {format === 'svg' && <div className="svg-quality">
+        <label>{words.svgQuality}
+          <select value={svgQuality} disabled={progress !== null} aria-describedby="svg-quality-help"
+            onChange={event => { setSvgQuality(event.target.value as SvgQuality); setStatus('') }}>
+            <option value="lossless">{words.svgLossless}</option>
+            <option value="balanced">{words.svgBalanced}</option>
+            <option value="compact">{words.svgCompact}</option>
+          </select>
+        </label>
+        <p id="svg-quality-help">{words.svgQualityHelp}</p>
+      </div>}
     </div>
     {siteUrl && <label className="checkbox"><input type="checkbox" checked={credit} onChange={event => setCredit(event.target.checked)} />{words.credit}</label>}
     {canUseFallback && <div className="fallback-option">

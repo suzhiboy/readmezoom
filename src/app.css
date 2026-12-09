@@ -184,7 +184,7 @@
 .suggest-results { display: grid; gap: 6px; margin-top: 6px; }
 .suggest-results label { overflow-wrap: anywhere; }
 .point-form label, .export-fields label, .snippet { display: grid; gap: 5px; font-size: 12px; font-weight: 660; }
-input:not([type]), textarea {
+input:not([type]), textarea, .svg-quality select {
   width: 100%; border: 1px solid var(--line); background: #fafbfe; border-radius: 7px;
   padding: 7px 9px; font-size: 13px; font-weight: 480; color: var(--ink);
 }
@@ -230,7 +230,8 @@ input:not([type]), textarea {
 .format.active { background: var(--blue-light); color: var(--blue-deep); border-color: #a4b7ff; }
 .format small { color: var(--muted); font-size: 11px; }
 .export-fields { display: grid; gap: 8px; grid-template-columns: 1fr 1.3fr; margin-block: 13px; }
-.asset-folder { grid-column: 1 / -1; }
+.asset-folder, .svg-quality { grid-column: 1 / -1; }
+.svg-quality p { font-size: 12px; }
 .snippet { margin-top: 9px; }
 .fallback-option { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 .fallback-option .button { min-height: 30px; }
