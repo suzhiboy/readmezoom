@@ -6,10 +6,26 @@ export type RecognizedLine = {
   bbox: { x0: number; y0: number; x1: number; y1: number }
 }
 
+const terminalCommands = new Set(['npm', 'npx', 'git', 'cd', 'ls', 'python', 'python3', 'pip', 'pip3', 'cargo', 'docker'])
+const goSubcommand = /^(?:build|clean|doc|env|fmt|generate|get|help|install|list|mod|run|test|tool|version|vet|work)(?=\s|$)/u
+const terminalArgument = /(?:^|\s)(?:\.\/\S*|--[A-Za-z][\w-]*(?=\s|=|$))/u
+
+export function normalizeOcrLine(text: string): string {
+  const prompt = /^[)）][^\S\r\n]+(\.\/\S+|[A-Za-z][\w.-]*)(?=\s|$)/u.exec(text)
+  if (!prompt) return text
+
+  const command = prompt[1]
+  const args = text.slice(prompt[0].length).trimStart()
+  const looksLikeCommand = command.startsWith('./') || terminalCommands.has(command) ||
+    (command === 'go' && goSubcommand.test(args)) || terminalArgument.test(args)
+  return looksLikeCommand ? '$' + text.slice(1) : text
+}
+
 export function suggestFocusPoints(lines: RecognizedLine[], size: Size, existing: Focus[], limit: number): Focus[] {
   if (limit <= 0) return []
   const candidates = lines.flatMap(({ text, confidence, bbox }) => {
-    const label = text.replace(/\s+/gu, ' ').replace(/(\p{Script=Han}) (?=\p{Script=Han})/gu, '$1').trim().slice(0, 60)
+    const line = text.replace(/\s+/gu, ' ').replace(/(\p{Script=Han}) (?=\p{Script=Han})/gu, '$1').trim()
+    const label = normalizeOcrLine(line).slice(0, 60)
     const { x0, y0, x1, y1 } = bbox
     const letters = label.match(/[\p{L}\p{N}]/gu)?.length ?? 0
     if (confidence < 60 || letters < (/\p{Script=Han}/u.test(label) ? 2 : 3) ||

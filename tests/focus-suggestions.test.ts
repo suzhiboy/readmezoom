@@ -1,8 +1,37 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { suggestFocusPoints } from '../src/focus-suggestions.ts'
+import { normalizeOcrLine, suggestFocusPoints } from '../src/focus-suggestions.ts'
 
 const size = { width: 1000, height: 800 }
+
+test('normalize terminal prompts with a known command, path, or option', () => {
+  assert.equal(normalizeOcrLine(') trail check ./docs'), '$ trail check ./docs')
+  assert.equal(normalizeOcrLine(') npm run dev'), '$ npm run dev')
+  assert.equal(normalizeOcrLine('） docker ps'), '$ docker ps')
+  assert.equal(normalizeOcrLine(') ./tool'), '$ ./tool')
+  assert.equal(normalizeOcrLine(') my-tool --config=local'), '$ my-tool --config=local')
+  assert.equal(normalizeOcrLine(') go test'), '$ go test')
+})
+
+test('preserve ordinary prose, existing prompts, and punctuation inside a line', () => {
+  for (const line of [
+    ') 这是一句中文',
+    '(see docs)',
+    ') see docs',
+    ') go to the next section',
+    ') see docs--appendix',
+    '$ git status',
+    'Example ) npm run dev',
+    ')npm run dev',
+  ]) {
+    assert.equal(normalizeOcrLine(line), line)
+  }
+})
+
+test('correct a misread terminal prompt before generating a caption', () => {
+  const lines = [{ text: ') trail check ./docs', confidence: 94, bbox: { x0: 80, y0: 90, x1: 300, y1: 126 } }]
+  assert.equal(suggestFocusPoints(lines, size, [], 1)[0]?.label, '$ trail check ./docs')
+})
 
 test('recommend separated, confident targets in reading order', () => {
   const lines = [
